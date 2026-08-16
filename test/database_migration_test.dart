@@ -49,6 +49,10 @@ void main() {
         tables.map((row) => row.read<String>('name')),
         contains('sync_queue'),
       );
+      expect(
+        tables.map((row) => row.read<String>('name')),
+        contains('profile_photos'),
+      );
 
       final repository = AppRepository(database, passwordIterations: 100);
       final loggedIn = await repository.login('lama@sipbumil.id', 'demo123');

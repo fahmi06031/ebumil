@@ -8,6 +8,7 @@ import '../../app/design_system/app_typography.dart';
 import '../../data/app_database.dart';
 import '../../state/app_state.dart';
 import '../components/app_components.dart';
+import '../components/profile_settings.dart';
 import 'advanced_screens.dart';
 import 'role_shell.dart';
 
@@ -23,8 +24,9 @@ class MotherShell extends StatelessWidget {
   const MotherShell({super.key});
   @override
   Widget build(BuildContext context) => const MobileRoleShell(
+    flatNavigation: true,
     pages: [
-      MotherDashboard(),
+      MotherHomeScreen(),
       MotherCheckups(),
       MotherAppointments(),
       MotherEducation(),
@@ -32,28 +34,28 @@ class MotherShell extends StatelessWidget {
     ],
     items: [
       NavigationDestination(
-        icon: Icon(Icons.home_outlined),
-        selectedIcon: Icon(Icons.home_rounded),
+        icon: AppSvgIcon('home_outlined', opacity: .56),
+        selectedIcon: AppSvgIcon('home_rounded'),
         label: 'Beranda',
       ),
       NavigationDestination(
-        icon: Icon(Icons.fact_check_outlined),
-        selectedIcon: Icon(Icons.fact_check_rounded),
+        icon: AppSvgIcon('fact_check_outlined', opacity: .56),
+        selectedIcon: AppSvgIcon('fact_check_rounded'),
         label: 'Periksa',
       ),
       NavigationDestination(
-        icon: Icon(Icons.calendar_month_outlined),
-        selectedIcon: Icon(Icons.calendar_month_rounded),
+        icon: AppSvgIcon('calendar_month_outlined', opacity: .56),
+        selectedIcon: AppSvgIcon('calendar_month_rounded'),
         label: 'Janji',
       ),
       NavigationDestination(
-        icon: Icon(Icons.menu_book_outlined),
-        selectedIcon: Icon(Icons.menu_book_rounded),
+        icon: AppSvgIcon('menu_book_outlined', opacity: .56),
+        selectedIcon: AppSvgIcon('menu_book_rounded'),
         label: 'Edukasi',
       ),
       NavigationDestination(
-        icon: Icon(Icons.person_outline_rounded),
-        selectedIcon: Icon(Icons.person_rounded),
+        icon: AppSvgIcon('person_outline_rounded', opacity: .56),
+        selectedIcon: AppSvgIcon('person_rounded'),
         label: 'Profil',
       ),
     ],
@@ -90,10 +92,13 @@ class MotherDashboard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    AppInitialAvatar(name: user.name),
+                    AppInitialAvatar(
+                      name: user.name,
+                      imageBytes: app.profilePhotoBytes,
+                    ),
                     const Spacer(),
                     AppRoundedIconButton(
-                      icon: Icons.grid_view_rounded,
+                      icon: 'grid_view_rounded',
                       tooltip: 'Pusat layanan',
                       onPressed: () => _trackedPush(
                         context,
@@ -103,7 +108,7 @@ class MotherDashboard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     AppRoundedIconButton(
-                      icon: Icons.notifications_none_rounded,
+                      icon: 'notifications_none_rounded',
                       tooltip: 'Notifikasi',
                       badge: true,
                       onPressed: () => _trackedPush(
@@ -114,7 +119,7 @@ class MotherDashboard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     AppRoundedIconButton(
-                      icon: Icons.chat_bubble_outline_rounded,
+                      icon: 'chat_bubble_outline_rounded',
                       tooltip: 'Konsultasi',
                       onPressed: () => _trackedPush(
                         context,
@@ -140,28 +145,28 @@ class MotherDashboard extends StatelessWidget {
                       AppPillChip(
                         label: 'Kehamilan',
                         selected: true,
-                        icon: Icons.pregnant_woman,
+                        icon: 'pregnant_woman',
                         onTap: () {},
                       ),
                       const SizedBox(width: 8),
                       AppPillChip(
                         label: 'Pemeriksaan',
                         selected: false,
-                        icon: Icons.fact_check_outlined,
+                        icon: 'fact_check_outlined',
                         onTap: () => app.selectTab(1),
                       ),
                       const SizedBox(width: 8),
                       AppPillChip(
                         label: 'Janji Temu',
                         selected: false,
-                        icon: Icons.calendar_month_outlined,
+                        icon: 'calendar_month_outlined',
                         onTap: () => app.selectTab(2),
                       ),
                       const SizedBox(width: 8),
                       AppPillChip(
                         label: 'Konsultasi',
                         selected: false,
-                        icon: Icons.chat_bubble_outline,
+                        icon: 'chat_bubble_outline',
                         onTap: () => _trackedPush(
                           context,
                           'Konsultasi',
@@ -219,7 +224,7 @@ class MotherDashboard extends StatelessWidget {
                               const CircleAvatar(
                                 backgroundColor: Colors.white,
                                 foregroundColor: AppColors.primary,
-                                child: Icon(Icons.favorite_outline_rounded),
+                                child: AppSvgIcon('favorite_outline_rounded'),
                               ),
                               const SizedBox(width: 12),
                               const Expanded(
@@ -278,12 +283,12 @@ class MotherDashboard extends StatelessWidget {
                         .toList();
                     if (list.isEmpty)
                       return const AppEmptyState(
-                        icon: Icons.event_available_rounded,
+                        icon: 'event_available_rounded',
                         message: 'Belum ada janji temu mendatang.',
                       );
                     final a = list.first;
                     return AppListTileCard(
-                      icon: Icons.calendar_month_rounded,
+                      icon: 'calendar_month_rounded',
                       title: _dateTime.format(a.requestedAt),
                       subtitle: a.purpose,
                       trailing: AppStatusBadge(label: a.status),
@@ -304,12 +309,12 @@ class MotherDashboard extends StatelessWidget {
                     final list = snap.data ?? [];
                     if (list.isEmpty)
                       return const AppEmptyState(
-                        icon: Icons.fact_check_outlined,
+                        icon: 'fact_check_outlined',
                         message: 'Belum ada pemeriksaan yang tercatat.',
                       );
                     final c = list.first;
                     return AppListTileCard(
-                      icon: Icons.monitor_heart_outlined,
+                      icon: 'monitor_heart_outlined',
                       title: _date.format(c.checkedAt),
                       subtitle: 'Usia kehamilan ${c.gestationalWeeks} minggu',
                       trailing: AppStatusBadge(label: c.status),
@@ -323,7 +328,14 @@ class MotherDashboard extends StatelessWidget {
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.shield_outlined, color: AppColors.info),
+                      AppSvgIcon(
+                        'shield_outlined',
+                        semanticLabel: 'Informasi kesehatan',
+                        colorFilter: ColorFilter.mode(
+                          AppColors.info,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -341,6 +353,664 @@ class MotherDashboard extends StatelessWidget {
       ),
     );
   }
+}
+
+class MotherHomeScreen extends StatelessWidget {
+  const MotherHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final user = app.currentUser!;
+    final villageName = user.village
+        .replaceFirst(RegExp(r'^Desa\s+', caseSensitive: false), '')
+        .trim();
+    final dashboardName = villageName.isEmpty ? user.name : 'Ibu $villageName';
+
+    return RefreshIndicator(
+      onRefresh: app.refresh,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _MotherHomeHeader(
+            name: dashboardName,
+            village: user.village,
+            onServices: () => _trackedPush(
+              context,
+              'Pusat Layanan',
+              const AdvancedServicesScreen(),
+            ),
+            onNotifications: () => _trackedPush(
+              context,
+              'Notifikasi',
+              const MotherNotifications(),
+            ),
+            onChat: () =>
+                _trackedPush(context, 'Konsultasi', const ChatScreen()),
+          ),
+          _MotherHomeTabs(onSelected: app.selectTab),
+          const SizedBox(height: 16),
+          _MotherHomeCarousel(
+            items: [
+              _MotherHomeHero(
+                asset: 'assets/images/carousel/ibu_kehamilan.webp',
+                title: 'Pantau kehamilan',
+                subtitle: 'Simpan informasi penting kehamilan Anda.',
+                actionLabel: 'Lihat profil',
+                onTap: () => app.selectTab(4),
+              ),
+              _MotherHomeHero(
+                asset: 'assets/images/carousel/ibu_chat.webp',
+                title: 'Bidan siap membantu',
+                subtitle: 'Kirim pertanyaan kepada bidan pendamping.',
+                actionLabel: 'Buka chat',
+                onTap: () =>
+                    _trackedPush(context, 'Konsultasi', const ChatScreen()),
+              ),
+              _MotherHomeHero(
+                asset: 'assets/images/carousel/ibu_pemeriksaan.webp',
+                title: 'Jadwal pemeriksaan',
+                subtitle: 'Lihat jadwal kunjungan berikutnya.',
+                actionLabel: 'Lihat jadwal',
+                onTap: () => app.selectTab(2),
+              ),
+            ],
+          ),
+          FutureBuilder<Pregnancy?>(
+            future: app.repository.pregnancyFor(user, user.id),
+            builder: (_, snapshot) => _MotherPregnancySummary(
+              pregnancy: snapshot.data,
+              loading: snapshot.connectionState == ConnectionState.waiting,
+            ),
+          ),
+          const SizedBox(height: 34),
+        ],
+      ),
+    );
+  }
+}
+
+class _MotherHomeHeader extends StatelessWidget {
+  const _MotherHomeHeader({
+    required this.name,
+    required this.village,
+    required this.onServices,
+    required this.onNotifications,
+    required this.onChat,
+  });
+
+  final String name;
+  final String village;
+  final VoidCallback onServices;
+  final VoidCallback onNotifications;
+  final VoidCallback onChat;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 20, 8, 19),
+    child: Row(
+      children: [
+        AppInitialAvatar(name: name, size: 60, large: true),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Selamat datang,',
+                style: TextStyle(
+                  color: Color(0xFF15162D),
+                  fontSize: 17,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF080B2C),
+                  fontSize: 24,
+                  height: 1.12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const AppSvgIcon(
+                    'location_on_rounded',
+                    size: 18,
+                    semanticLabel: 'Lokasi',
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      village.trim().toLowerCase().startsWith('desa ')
+                          ? village
+                          : 'Desa $village',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF555466),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        _MotherHeaderAction(
+          icon: 'grid_view_rounded',
+          tooltip: 'Pusat layanan',
+          onPressed: onServices,
+        ),
+        _MotherHeaderAction(
+          icon: 'notifications_none_rounded',
+          tooltip: 'Notifikasi',
+          badge: true,
+          onPressed: onNotifications,
+        ),
+        _MotherHeaderAction(
+          icon: 'chat_bubble_outline_rounded',
+          tooltip: 'Konsultasi',
+          onPressed: onChat,
+        ),
+      ],
+    ),
+  );
+}
+
+class _MotherHeaderAction extends StatelessWidget {
+  const _MotherHeaderAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.badge = false,
+  });
+
+  final String icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        AppSvgIcon(icon, size: 28, semanticLabel: tooltip),
+        if (badge)
+          const Positioned(
+            right: -3,
+            top: -4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0xFFF05288),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(width: 9, height: 9),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _MotherHomeTabs extends StatelessWidget {
+  const _MotherHomeTabs({required this.onSelected});
+
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AppColors.border)),
+    ),
+    child: Row(
+      children: [
+        _MotherHomeTab(label: 'Kehamilan', selected: true, onTap: () {}),
+        _MotherHomeTab(label: 'Pemeriksaan', onTap: () => onSelected(1)),
+        _MotherHomeTab(label: 'Janji Temu', onTap: () => onSelected(2)),
+      ],
+    ),
+  );
+}
+
+class _MotherHomeTab extends StatelessWidget {
+  const _MotherHomeTab({
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected
+                      ? AppColors.primaryDark
+                      : const Color(0xFF292A3D),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            height: 3,
+            color: selected ? AppColors.primary : Colors.transparent,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _MotherHomeHero {
+  const _MotherHomeHero({
+    required this.asset,
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.onTap,
+  });
+
+  final String asset;
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final VoidCallback onTap;
+}
+
+class _MotherHomeCarousel extends StatefulWidget {
+  const _MotherHomeCarousel({required this.items});
+
+  final List<_MotherHomeHero> items;
+
+  @override
+  State<_MotherHomeCarousel> createState() => _MotherHomeCarouselState();
+}
+
+class _MotherHomeCarouselState extends State<_MotherHomeCarousel> {
+  late final PageController _controller;
+  Timer? _timer;
+  int _page = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController(initialPage: _page);
+    if (widget.items.length > 1) {
+      _timer = Timer.periodic(const Duration(seconds: 6), (_) {
+        if (!mounted || !_controller.hasClients) return;
+        final next = (_page + 1) % widget.items.length;
+        _controller.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+        );
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      SizedBox(
+        height: 220,
+        child: PageView.builder(
+          controller: _controller,
+          itemCount: widget.items.length,
+          onPageChanged: (page) => setState(() => _page = page),
+          itemBuilder: (_, index) {
+            final item = widget.items[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(item.asset, fit: BoxFit.cover),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            Color(0xED654BD9),
+                            Color(0xB3654BD9),
+                            Color(0x14FFFFFF),
+                          ],
+                          stops: [0, .5, 1],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(25, 28, 145, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 23,
+                              height: 1.15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Expanded(
+                            child: Text(
+                              item.subtitle,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                          OutlinedButton(
+                            onPressed: item.onTap,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(
+                                color: Colors.white,
+                                width: 1.4,
+                              ),
+                              minimumSize: const Size(0, 43),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 15,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                            ),
+                            child: Text(
+                              item.actionLabel,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 13),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(widget.items.length, (index) {
+          final selected = index == _page;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            width: selected ? 18 : 8,
+            height: 8,
+            margin: const EdgeInsets.symmetric(horizontal: 5),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : const Color(0xFFDCD5F8),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          );
+        }),
+      ),
+    ],
+  );
+}
+
+class _MotherPregnancySummary extends StatelessWidget {
+  const _MotherPregnancySummary({
+    required this.pregnancy,
+    required this.loading,
+  });
+
+  final Pregnancy? pregnancy;
+  final bool loading;
+
+  Color get riskColor {
+    final risk = pregnancy?.riskLevel.toLowerCase() ?? '';
+    if (risk.contains('tinggi')) return AppColors.error;
+    if (risk.contains('sedang')) return AppColors.warning;
+    return AppColors.success;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final weeks = pregnancy?.gestationalWeeks ?? 0;
+    final progress = (weeks / 40).clamp(0.0, 1.0);
+    final status = pregnancy?.status.toUpperCase() ?? 'BELUM ADA';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 30, 20, 16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const SizedBox(
+                width: 48,
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AppSvgIcon(
+                      'favorite_outline_rounded',
+                      size: 46,
+                      semanticLabel: 'Kehamilan saya',
+                    ),
+                    AppSvgIcon('pregnant_woman_rounded', size: 24),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 13),
+              const Expanded(
+                child: Text(
+                  'Kehamilan Saya',
+                  style: TextStyle(
+                    color: Color(0xFF080B2C),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: status == 'AKTIF'
+                      ? const Color(0xFFE6F4EA)
+                      : AppColors.lavenderSurface,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  loading ? '...' : status,
+                  style: TextStyle(
+                    color: status == 'AKTIF'
+                        ? AppColors.success
+                        : AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 30),
+          SizedBox(
+            height: 74,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _MotherPregnancyInfo(
+                  label: 'HPL',
+                  value: pregnancy == null
+                      ? 'Belum diatur'
+                      : _date.format(pregnancy!.dueDate),
+                ),
+                const VerticalDivider(
+                  width: 20,
+                  color: AppColors.border,
+                  thickness: 1,
+                ),
+                _MotherPregnancyInfo(
+                  label: 'Usia kehamilan',
+                  value: pregnancy == null ? '—' : '$weeks minggu',
+                ),
+                const VerticalDivider(
+                  width: 20,
+                  color: AppColors.border,
+                  thickness: 1,
+                ),
+                _MotherPregnancyInfo(
+                  label: 'Tingkat risiko',
+                  value: pregnancy?.riskLevel ?? 'Belum dinilai',
+                  markerColor: pregnancy == null ? null : riskColor,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          LayoutBuilder(
+            builder: (_, constraints) {
+              const dotSize = 12.0;
+              final dotLeft =
+                  (constraints.maxWidth - dotSize) * progress.toDouble();
+              return SizedBox(
+                height: 16,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE2DDF5),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: progress.toDouble(),
+                      child: Container(
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: dotLeft,
+                      child: Container(
+                        width: dotSize,
+                        height: dotSize,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF05288),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MotherPregnancyInfo extends StatelessWidget {
+  const _MotherPregnancyInfo({
+    required this.label,
+    required this.value,
+    this.markerColor,
+  });
+
+  final String label;
+  final String value;
+  final Color? markerColor;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Color(0xFF666579), fontSize: 13),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            if (markerColor != null) ...[
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: markerColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 7),
+            ],
+            Expanded(
+              child: Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF080B2C),
+                  fontSize: 15.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _Info extends StatelessWidget {
@@ -370,11 +1040,7 @@ class MotherCheckups extends StatelessWidget {
         const AppPageHeader(
           title: 'Pemeriksaan',
           subtitle: 'Riwayat hasil pemeriksaan yang telah dicatat.',
-          leading: Icon(
-            Icons.fact_check_rounded,
-            color: AppColors.primary,
-            size: 34,
-          ),
+          leading: AppSvgIcon('fact_check_rounded', size: 34),
         ),
         Expanded(
           child: FutureBuilder<List<Checkup>>(
@@ -386,7 +1052,7 @@ class MotherCheckups extends StatelessWidget {
                 return const Padding(
                   padding: EdgeInsets.all(20),
                   child: AppEmptyState(
-                    icon: Icons.fact_check_outlined,
+                    icon: 'fact_check_outlined',
                     message: 'Belum ada pemeriksaan yang tercatat.',
                   ),
                 );
@@ -397,7 +1063,7 @@ class MotherCheckups extends StatelessWidget {
                 itemBuilder: (_, i) {
                   final c = list[i];
                   return AppListTileCard(
-                    icon: Icons.monitor_heart_outlined,
+                    icon: 'monitor_heart_outlined',
                     title: _date.format(c.checkedAt),
                     subtitle: 'Usia kehamilan ${c.gestationalWeeks} minggu',
                     trailing: AppStatusBadge(label: c.status),
@@ -427,7 +1093,7 @@ void _showCheckup(BuildContext context, Checkup c) {
               Align(
                 alignment: Alignment.centerLeft,
                 child: AppRoundedIconButton(
-                  icon: Icons.arrow_back_rounded,
+                  icon: 'arrow_back_rounded',
                   tooltip: 'Kembali',
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -498,14 +1164,10 @@ class _MotherAppointmentsState extends State<MotherAppointments> {
         AppPageHeader(
           title: 'Janji Temu',
           subtitle: 'Ajukan waktu kunjungan yang Anda perlukan.',
-          leading: const Icon(
-            Icons.calendar_month_rounded,
-            color: AppColors.primary,
-            size: 34,
-          ),
+          leading: const AppSvgIcon('calendar_month_rounded', size: 34),
           actions: [
             AppRoundedIconButton(
-              icon: Icons.add_rounded,
+              icon: 'add_rounded',
               tooltip: 'Ajukan janji temu',
               onPressed: () => _request(context),
             ),
@@ -524,7 +1186,7 @@ class _MotherAppointmentsState extends State<MotherAppointments> {
                 itemBuilder: (_, i) {
                   final a = list[i];
                   return AppListTileCard(
-                    icon: Icons.event_note_rounded,
+                    icon: 'event_note_rounded',
                     title: _dateTime.format(a.requestedAt),
                     subtitle: a.purpose,
                     trailing: AppStatusBadge(label: a.status),
@@ -571,7 +1233,7 @@ class _MotherAppointmentsState extends State<MotherAppointments> {
               AppPillChip(
                 label: _dateTime.format(selected),
                 selected: true,
-                icon: Icons.schedule_rounded,
+                icon: 'schedule_rounded',
                 onTap: () async {
                   final d = await showDatePicker(
                     context: ctx,
@@ -642,11 +1304,7 @@ class MotherEducation extends StatelessWidget {
         const AppPageHeader(
           title: 'Edukasi',
           subtitle: 'Bacaan ringkas untuk mendampingi perjalanan kehamilan.',
-          leading: Icon(
-            Icons.menu_book_rounded,
-            color: AppColors.primary,
-            size: 34,
-          ),
+          leading: AppSvgIcon('menu_book_rounded', size: 34),
         ),
         Expanded(
           child: FutureBuilder<List<Article>>(
@@ -686,10 +1344,7 @@ class MotherEducation extends StatelessWidget {
                               style: AppTypography.caption,
                             ),
                             const Spacer(),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: AppColors.primary,
-                            ),
+                            const AppSvgIcon('arrow_forward_rounded'),
                           ],
                         ),
                       ],
@@ -718,7 +1373,7 @@ class ArticleDetail extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: AppRoundedIconButton(
-              icon: Icons.arrow_back_rounded,
+              icon: 'arrow_back_rounded',
               tooltip: 'Kembali',
               onPressed: () => Navigator.pop(context),
             ),
@@ -774,7 +1429,7 @@ class _MotherNotificationsState extends State<MotherNotifications> {
               title: 'Notifikasi',
               subtitle: 'Pembaruan pelayanan dan pengingat Anda.',
               leading: AppRoundedIconButton(
-                icon: Icons.arrow_back_rounded,
+                icon: 'arrow_back_rounded',
                 tooltip: 'Kembali',
                 onPressed: () => Navigator.pop(context),
               ),
@@ -848,11 +1503,11 @@ class _MotherNotificationsState extends State<MotherNotifications> {
                           children: [
                             CircleAvatar(
                               backgroundColor: Colors.white,
-                              child: Icon(
+                              child: AppSvgIcon(
                                 n.isRead
-                                    ? Icons.notifications_none
-                                    : Icons.notifications_active_outlined,
-                                color: AppColors.primary,
+                                    ? 'notifications_none'
+                                    : 'notifications_active_outlined',
+                                opacity: n.isRead ? .56 : 1,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -988,7 +1643,7 @@ class _ChatScreenState extends State<ChatScreen> {
           return Scaffold(
             appBar: AppBar(title: const Text('Konsultasi')),
             body: const AppEmptyState(
-              icon: Icons.chat_bubble_outline_rounded,
+              icon: 'chat_bubble_outline_rounded',
               message:
                   'Belum ada pasangan pendampingan aktif untuk percakapan.',
             ),
@@ -1014,7 +1669,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: Row(
                     children: [
                       AppRoundedIconButton(
-                        icon: Icons.arrow_back_rounded,
+                        icon: 'arrow_back_rounded',
                         tooltip: 'Kembali',
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -1042,7 +1697,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       IconButton(
                         tooltip: 'Cari pesan',
                         onPressed: () => setState(() => searching = !searching),
-                        icon: const Icon(Icons.search_rounded),
+                        icon: const AppSvgIcon('search_rounded'),
                       ),
                     ],
                   ),
@@ -1055,7 +1710,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       onChanged: (_) => setState(() {}),
                       decoration: const InputDecoration(
                         hintText: 'Cari isi pesan',
-                        prefixIcon: Icon(Icons.search_rounded),
+                        prefixIcon: AppSvgIcon('search_rounded'),
                       ),
                     ),
                   ),
@@ -1071,7 +1726,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, size: 18),
+                      AppSvgIcon('info_outline_rounded', size: 18),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1114,7 +1769,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   );
                                   _invalidateMessages();
                                 }),
-                                icon: const Icon(Icons.history_rounded),
+                                icon: const AppSvgIcon('history_rounded'),
                                 label: const Text('Muat pesan lebih lama'),
                               ),
                             );
@@ -1235,7 +1890,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       const SizedBox(width: 10),
                       AppRoundedIconButton(
-                        icon: Icons.send_rounded,
+                        icon: 'send_rounded',
                         tooltip: 'Kirim pesan',
                         onPressed: () async {
                           final text = input.text.trim();
@@ -1261,55 +1916,11 @@ class _ChatScreenState extends State<ChatScreen> {
 class MotherProfile extends StatelessWidget {
   const MotherProfile({super.key});
   @override
-  Widget build(BuildContext context) {
-    final app = context.watch<AppState>();
-    final u = app.currentUser!;
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const SizedBox(height: 16),
-        const Text('Profil Ibu', style: AppTypography.pageTitle),
-        const SizedBox(height: 24),
-        Center(child: AppInitialAvatar(name: u.name, size: 92, large: true)),
-        const SizedBox(height: 14),
-        Text(
-          u.name,
-          textAlign: TextAlign.center,
-          style: AppTypography.sectionTitle,
-        ),
-        Text(
-          u.email,
-          textAlign: TextAlign.center,
-          style: AppTypography.caption,
-        ),
-        const SizedBox(height: 26),
-        const AppSurfaceCard(
-          child: Row(
-            children: [
-              Icon(
-                Icons.admin_panel_settings_outlined,
-                color: AppColors.primary,
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Data profil pelayanan dikelola bersama administrator sesuai prosedur yang berlaku.',
-                  style: AppTypography.body,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 18),
-        AppPillButton(
-          label: 'Keluar',
-          icon: Icons.logout_rounded,
-          secondary: true,
-          onPressed: () => _confirmLogout(context),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ProfileSettingsBody(
+    title: 'Profil Ibu',
+    roleLabel: 'Ibu Hamil',
+    onLogout: () => _confirmLogout(context),
+  );
 }
 
 Future<void> _confirmLogout(BuildContext context) async {

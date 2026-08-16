@@ -481,12 +481,14 @@ class AppRepository implements ChatRepository {
     if (profile == null) return;
     await db.transaction(() async {
       final assignment =
-          await (db.select(db.pregnancyAssignments)..where(
-                (a) =>
-                    a.pregnancyId.equals(profile.id) &
-                    a.midwifeId.equals(midwife.id) &
-                    a.status.equals('AKTIF'),
-              ))
+          await (db.select(db.pregnancyAssignments)
+                ..where(
+                  (a) =>
+                      a.pregnancyId.equals(profile.id) &
+                      a.midwifeId.equals(midwife.id) &
+                      a.status.equals('AKTIF'),
+                )
+                ..limit(1))
               .getSingleOrNull();
       if (assignment == null) {
         await db
@@ -561,9 +563,11 @@ class AppRepository implements ChatRepository {
         }
       }
       for (final user in [mother, midwife, admin]) {
-        final preference = await (db.select(
-          db.notificationPreferences,
-        )..where((p) => p.userId.equals(user.id))).getSingleOrNull();
+        final preference =
+            await (db.select(db.notificationPreferences)
+                  ..where((p) => p.userId.equals(user.id))
+                  ..limit(1))
+                .getSingleOrNull();
         if (preference == null) {
           await db
               .into(db.notificationPreferences)
@@ -571,9 +575,11 @@ class AppRepository implements ChatRepository {
         }
       }
       final timeoutSetting =
-          await (db.select(db.appSettings)..where(
-                (setting) => setting.key.equals('session_timeout_minutes'),
-              ))
+          await (db.select(db.appSettings)
+                ..where(
+                  (setting) => setting.key.equals('session_timeout_minutes'),
+                )
+                ..limit(1))
               .getSingleOrNull();
       if (timeoutSetting == null) {
         await setSetting(
@@ -663,6 +669,149 @@ class AppRepository implements ChatRepository {
       description: 'Berhasil masuk sebagai ${_roleLabel(refreshed.role)}.',
     );
     return refreshed;
+  }
+
+  Future<bool> verifyOwnPassword(User actor, String password) async {
+    final fresh = await (db.select(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).getSingleOrNull();
+    if (fresh == null || !fresh.isActive || fresh.deletedAt != null) {
+      return false;
+    }
+    return fresh.passwordSalt == null
+        ? _constantTimeEquals(fresh.passwordHash, _legacyHash(password))
+        : _constantTimeEquals(
+            fresh.passwordHash,
+            (await _derivePassword(password, fresh.passwordSalt)).hash,
+          );
+  }
+
+  Future<User> updateOwnName({
+    required User actor,
+    required String name,
+    bool remoteCommitted = false,
+  }) async {
+    if (!{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) {
+      throw StateError('Perubahan profil mandiri hanya untuk Ibu dan Bidan.');
+    }
+    final normalized = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (normalized.length < 2 || normalized.length > 120) {
+      throw ArgumentError('Nama harus terdiri dari 2 sampai 120 karakter.');
+    }
+    final fresh = await (db.select(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).getSingle();
+    if (fresh.name == normalized) return fresh;
+    final now = DateTime.now();
+    await (db.update(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).write(
+      UsersCompanion(
+        name: Value(normalized),
+        syncStatus: Value(
+          remoteCommitted
+              ? 'SYNCED'
+              : fresh.remoteId == null
+              ? 'LOCAL_ONLY'
+              : 'PENDING_UPDATE',
+        ),
+        localVersion: Value(fresh.localVersion + 1),
+        operationId: const Value(null),
+        updatedAt: Value(now),
+        updatedBy: Value(actor.id),
+        version: Value(fresh.version + 1),
+      ),
+    );
+    final updated = await (db.select(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).getSingle();
+    await recordActivity(
+      actor: updated,
+      category: 'Profil',
+      action: 'Ubah Nama',
+      description: 'Nama profil pengguna diperbarui.',
+    );
+    return updated;
+  }
+
+  Future<User> changeOwnPassword({
+    required User actor,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (!{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) {
+      throw StateError('Perubahan password mandiri hanya untuk Ibu dan Bidan.');
+    }
+    if (!await verifyOwnPassword(actor, currentPassword)) {
+      throw StateError('Kata sandi saat ini tidak sesuai.');
+    }
+    if (newPassword.length < 8) {
+      throw ArgumentError('Kata sandi baru minimal 8 karakter.');
+    }
+    if (newPassword == currentPassword) {
+      throw ArgumentError(
+        'Kata sandi baru harus berbeda dari kata sandi lama.',
+      );
+    }
+    final credential = await _derivePassword(newPassword);
+    await (db.update(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).write(
+      UsersCompanion(
+        passwordHash: Value(credential.hash),
+        passwordSalt: Value(credential.salt),
+        failedLoginAttempts: const Value(0),
+        lockedUntil: const Value(null),
+        updatedAt: Value(DateTime.now()),
+        updatedBy: Value(actor.id),
+      ),
+    );
+    final updated = await (db.select(
+      db.users,
+    )..where((user) => user.id.equals(actor.id))).getSingle();
+    await recordActivity(
+      actor: updated,
+      category: 'Profil',
+      action: 'Ubah Password',
+      description: 'Kata sandi akun diperbarui oleh pemilik akun.',
+    );
+    return updated;
+  }
+
+  Future<Uint8List?> profilePhotoFor(int userId) async => (await (db.select(
+    db.profilePhotos,
+  )..where((photo) => photo.userId.equals(userId))).getSingleOrNull())?.bytes;
+
+  Future<void> saveProfilePhoto({
+    required User actor,
+    required Uint8List bytes,
+    required String mimeType,
+    bool recordAudit = true,
+  }) async {
+    if (!{'image/jpeg', 'image/png', 'image/webp'}.contains(mimeType)) {
+      throw ArgumentError('Format foto harus JPG, PNG, atau WebP.');
+    }
+    if (bytes.isEmpty || bytes.lengthInBytes > 5 * 1024 * 1024) {
+      throw ArgumentError('Ukuran foto harus lebih kecil dari 5 MB.');
+    }
+    await db
+        .into(db.profilePhotos)
+        .insertOnConflictUpdate(
+          ProfilePhotosCompanion.insert(
+            userId: Value(actor.id),
+            bytes: bytes,
+            mimeType: mimeType,
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+    if (recordAudit) {
+      await recordActivity(
+        actor: actor,
+        category: 'Profil',
+        action: 'Ubah Foto',
+        description: 'Foto profil pengguna diperbarui.',
+      );
+    }
   }
 
   Future<User?> loginOfflineValidated(String email, String password) async {
@@ -836,7 +985,8 @@ class AppRepository implements ChatRepository {
             ..where(
               (p) => p.motherId.equals(motherId) & p.isActive.equals(true),
             )
-            ..orderBy([(p) => OrderingTerm.desc(p.id)]))
+            ..orderBy([(p) => OrderingTerm.desc(p.id)])
+            ..limit(1))
           .getSingleOrNull();
 
   Future<Pregnancy?> pregnancyFor(User actor, int motherId) async {
@@ -2728,6 +2878,7 @@ class AppRepository implements ChatRepository {
       'appointments',
       'pregnancy_assignments',
       'pregnancies',
+      'profile_photos',
       'sessions',
       'users',
     ];

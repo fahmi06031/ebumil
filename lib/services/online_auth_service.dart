@@ -474,6 +474,125 @@ class SupabaseOnlineAuthService implements OnlineAuthService {
     }
   }
 
+  Future<OnlineActionResult> updateOwnProfileName(String name) async {
+    final supabase = client;
+    final user = supabase?.auth.currentUser;
+    if (supabase == null || user == null) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Sesi Supabase tidak aktif.',
+      );
+    }
+    final normalized = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    try {
+      final row = await supabase
+          .from('profiles')
+          .select('version')
+          .eq('id', user.id)
+          .single();
+      final version = (row['version'] as num?)?.toInt() ?? 1;
+      await supabase
+          .from('profiles')
+          .update({
+            'name': normalized,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+            'updated_by': user.id,
+            'version': version + 1,
+          })
+          .eq('id', user.id)
+          .select('id')
+          .single();
+      return const OnlineActionResult(success: true);
+    } on PostgrestException catch (error) {
+      return OnlineActionResult(success: false, message: error.message);
+    } catch (_) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Nama belum dapat disimpan ke Supabase.',
+      );
+    }
+  }
+
+  Future<OnlineActionResult> changePasswordWithCurrent({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final supabase = client;
+    if (supabase == null || supabase.auth.currentSession == null) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Sesi Supabase tidak aktif.',
+      );
+    }
+    try {
+      final response = await supabase.auth.updateUser(
+        UserAttributes(password: newPassword, currentPassword: currentPassword),
+      );
+      return OnlineActionResult(
+        success: response.user != null,
+        message: response.user == null
+            ? 'Supabase tidak dapat memperbarui kata sandi.'
+            : null,
+      );
+    } on AuthException catch (error) {
+      return OnlineActionResult(success: false, message: error.message);
+    } catch (_) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Kata sandi belum dapat diperbarui di Supabase.',
+      );
+    }
+  }
+
+  Future<OnlineActionResult> uploadOwnProfilePhoto({
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    final supabase = client;
+    final user = supabase?.auth.currentUser;
+    if (supabase == null || user == null) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Sesi Supabase tidak aktif.',
+      );
+    }
+    try {
+      await supabase.storage
+          .from('profile-media')
+          .uploadBinary(
+            '${user.id}/avatar',
+            bytes,
+            fileOptions: FileOptions(
+              contentType: mimeType,
+              cacheControl: '3600',
+              upsert: true,
+            ),
+          );
+      return const OnlineActionResult(success: true);
+    } on StorageException catch (error) {
+      return OnlineActionResult(success: false, message: error.message);
+    } catch (_) {
+      return const OnlineActionResult(
+        success: false,
+        message: 'Foto belum dapat diunggah ke Supabase.',
+      );
+    }
+  }
+
+  Future<Uint8List?> downloadOwnProfilePhoto() async {
+    final supabase = client;
+    final user = supabase?.auth.currentUser;
+    if (supabase == null || user == null) return null;
+    try {
+      return await supabase.storage
+          .from('profile-media')
+          .download('${user.id}/avatar');
+    } on StorageException catch (error) {
+      if (error.statusCode == '404' || error.statusCode == '400') return null;
+      rethrow;
+    }
+  }
+
   @override
   Future<void> adminCreateUser({
     required String name,

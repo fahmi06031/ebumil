@@ -1,10 +1,15 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
 import '../../app/design_system/app_colors.dart';
 import '../../app/design_system/app_radius.dart';
 import '../../app/design_system/app_shadows.dart';
 import '../../app/design_system/app_spacing.dart';
 import '../../app/design_system/app_typography.dart';
+import 'app_svg_icon.dart';
+
+export 'app_svg_icon.dart';
 
 class AppSoftGradientScaffold extends StatelessWidget {
   const AppSoftGradientScaffold({
@@ -162,10 +167,10 @@ class _AppRoleCarouselState extends State<AppRoleCarousel> {
                           errorBuilder: (_, __, ___) => Container(
                             color: AppColors.lavenderSurface,
                             alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.image_not_supported_outlined,
-                              color: AppColors.primary,
+                            child: const AppSvgIcon(
+                              'image_not_supported_outlined',
                               size: 32,
+                              semanticLabel: 'Gambar tidak tersedia',
                             ),
                           ),
                         ),
@@ -281,7 +286,7 @@ class AppPillButton extends StatelessWidget {
   });
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final String? icon;
   final bool expand;
   final bool secondary;
   final bool loading;
@@ -301,7 +306,7 @@ class AppPillButton extends StatelessWidget {
               )
             : icon == null
             ? const SizedBox.shrink()
-            : Icon(icon, size: 20),
+            : AppSvgIcon(icon!, size: 20, semanticLabel: label),
         label: Text(label),
         style: FilledButton.styleFrom(
           elevation: 0,
@@ -338,10 +343,11 @@ class AppInlineError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.error,
+          const AppSvgIcon(
+            'error_outline_rounded',
             size: 20,
+            semanticLabel: 'Kesalahan',
+            colorFilter: ColorFilter.mode(AppColors.error, BlendMode.srcIn),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -364,7 +370,7 @@ class AppRoundedIconButton extends StatelessWidget {
     required this.onPressed,
     this.badge = false,
   });
-  final IconData icon;
+  final String icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool badge;
@@ -379,7 +385,7 @@ class AppRoundedIconButton extends StatelessWidget {
           onPressed: onPressed,
           tooltip: tooltip,
           constraints: const BoxConstraints.tightFor(width: 52, height: 52),
-          icon: Icon(icon),
+          icon: AppSvgIcon(icon, semanticLabel: tooltip),
         ),
       ),
       if (badge)
@@ -398,10 +404,12 @@ class AppInitialAvatar extends StatelessWidget {
     required this.name,
     this.size = 52,
     this.large = false,
+    this.imageBytes,
   });
   final String name;
   final double size;
   final bool large;
+  final Uint8List? imageBytes;
   String get initials {
     final parts = name
         .trim()
@@ -414,25 +422,41 @@ class AppInitialAvatar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: LinearGradient(
-        colors: [AppColors.primaryLight, AppColors.primaryDark],
+  Widget build(BuildContext context) {
+    final fallback = Center(
+      child: Text(
+        initials,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: large ? 30 : 17,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-    ),
-    child: Text(
-      initials,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: large ? 30 : 17,
-        fontWeight: FontWeight.w700,
+    );
+    return Semantics(
+      image: imageBytes != null,
+      label: imageBytes == null ? 'Inisial $name' : 'Foto profil $name',
+      child: Container(
+        width: size,
+        height: size,
+        clipBehavior: Clip.antiAlias,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [AppColors.primaryLight, AppColors.primaryDark],
+          ),
+        ),
+        child: imageBytes == null
+            ? fallback
+            : Image.memory(
+                imageBytes!,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => fallback,
+              ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AppSectionHeader extends StatelessWidget {
@@ -501,7 +525,7 @@ class AppPillChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final IconData? icon;
+  final String? icon;
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
@@ -521,10 +545,11 @@ class AppPillChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
+            AppSvgIcon(
+              icon!,
               size: 18,
-              color: selected ? Colors.white : AppColors.textPrimary,
+              semanticLabel: label,
+              opacity: selected ? 1 : .62,
             ),
             const SizedBox(width: 8),
           ],
@@ -543,7 +568,7 @@ class AppPillChip extends StatelessWidget {
 
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({super.key, required this.icon, required this.message});
-  final IconData icon;
+  final String icon;
   final String message;
   @override
   Widget build(BuildContext context) => AppSurfaceCard(
@@ -551,7 +576,7 @@ class AppEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
         children: [
-          Icon(icon, size: 38, color: AppColors.primaryLight),
+          AppSvgIcon(icon, size: 38, semanticLabel: message),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center, style: AppTypography.body),
         ],
@@ -599,10 +624,11 @@ class AppErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                color: AppColors.error,
+              const AppSvgIcon(
+                'error_outline_rounded',
                 size: 42,
+                semanticLabel: 'Kesalahan',
+                colorFilter: ColorFilter.mode(AppColors.error, BlendMode.srcIn),
               ),
               const SizedBox(height: 12),
               Text(message, textAlign: TextAlign.center),
@@ -659,7 +685,7 @@ class AppListTileCard extends StatelessWidget {
     this.trailing,
     this.onTap,
   });
-  final IconData icon;
+  final String icon;
   final String title;
   final String subtitle;
   final Widget? trailing;
@@ -677,7 +703,7 @@ class AppListTileCard extends StatelessWidget {
             shape: BoxShape.circle,
             color: AppColors.lavenderSurface,
           ),
-          child: Icon(icon, color: AppColors.primary),
+          child: AppSvgIcon(icon, semanticLabel: title),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -696,7 +722,7 @@ class AppListTileCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        trailing ?? const Icon(Icons.chevron_right_rounded),
+        trailing ?? const AppSvgIcon('chevron_right_rounded', opacity: .72),
       ],
     ),
   );
@@ -712,7 +738,7 @@ class AppStatCard extends StatelessWidget {
   });
   final String label;
   final String value;
-  final IconData icon;
+  final String icon;
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
@@ -729,9 +755,9 @@ class AppStatCard extends StatelessWidget {
         CircleAvatar(
           backgroundColor: color.withValues(alpha: .12),
           foregroundColor: color,
-          child: Icon(icon, size: 20),
+          child: AppSvgIcon(icon, size: 20, semanticLabel: label),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 6),
         Text(
           value,
           style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),

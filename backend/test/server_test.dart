@@ -103,6 +103,110 @@ void main() {
     );
   });
 
+  test('ibu dan bidan dapat mengubah nama dan kata sandi sendiri', () async {
+    for (final account in [
+      ('ibu@sipbumil.id', 'Nama Ibu Baru'),
+      ('bidan@sipbumil.id', 'Nama Bidan Baru'),
+    ]) {
+      final login = jsonDecode(
+        await (await send(
+          'POST',
+          '/api/v1/auth/login',
+          body: {
+            'email': account.$1,
+            'password': 'demo123',
+            'deviceId': 'profile-test',
+          },
+        )).readAsString(),
+      );
+      final token = login['accessToken'] as String;
+      final nameResponse = await send(
+        'PATCH',
+        '/api/v1/profile/name',
+        token: token,
+        body: {'name': account.$2},
+      );
+      expect(nameResponse.statusCode, 200);
+
+      final wrongPassword = await send(
+        'PATCH',
+        '/api/v1/profile/password',
+        token: token,
+        body: {
+          'currentPassword': 'salah',
+          'newPassword': 'password-baru',
+          'deviceId': 'profile-test',
+        },
+      );
+      expect(wrongPassword.statusCode, 401);
+
+      final passwordResponse = await send(
+        'PATCH',
+        '/api/v1/profile/password',
+        token: token,
+        body: {
+          'currentPassword': 'demo123',
+          'newPassword': 'password-baru',
+          'deviceId': 'profile-test',
+        },
+      );
+      expect(passwordResponse.statusCode, 200);
+      final passwordData = jsonDecode(await passwordResponse.readAsString());
+      expect(passwordData['accessToken'], isNotEmpty);
+      expect(passwordData['refreshToken'], isNotEmpty);
+
+      expect(
+        (await send(
+          'POST',
+          '/api/v1/auth/login',
+          body: {
+            'email': account.$1,
+            'password': 'demo123',
+            'deviceId': 'old-password',
+          },
+        )).statusCode,
+        401,
+      );
+      final relogin = await send(
+        'POST',
+        '/api/v1/auth/login',
+        body: {
+          'email': account.$1,
+          'password': 'password-baru',
+          'deviceId': 'new-password',
+        },
+      );
+      expect(relogin.statusCode, 200);
+      expect(
+        (jsonDecode(await relogin.readAsString())['user'] as Map)['name'],
+        account.$2,
+      );
+    }
+  });
+
+  test('admin ditolak memakai endpoint profil mandiri', () async {
+    final login = jsonDecode(
+      await (await send(
+        'POST',
+        '/api/v1/auth/login',
+        body: {
+          'email': 'admin@sipbumil.id',
+          'password': 'demo123',
+          'deviceId': 'admin-profile-test',
+        },
+      )).readAsString(),
+    );
+    expect(
+      (await send(
+        'PATCH',
+        '/api/v1/profile/name',
+        token: login['accessToken'] as String,
+        body: {'name': 'Admin Baru'},
+      )).statusCode,
+      403,
+    );
+  });
+
   test(
     'push-pull menyebarkan data dan mencegah perubahan artikel oleh ibu',
     () async {

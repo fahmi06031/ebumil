@@ -203,6 +203,56 @@ class BackendApiClient implements SyncTransport {
     200,
   );
 
+  Future<void> updateOwnName(String name) async {
+    final data = await _profileRequest('/api/v1/profile/name', {'name': name});
+    if (data['status'] != 'updated') {
+      throw const BackendException('Nama profil gagal diperbarui.', 500);
+    }
+  }
+
+  Future<void> changeOwnPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final data = await _profileRequest('/api/v1/profile/password', {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+      'deviceId': _deviceId ?? 'unknown',
+    });
+    accessToken = data['accessToken'] as String;
+    refreshToken = data['refreshToken'] as String;
+  }
+
+  Future<Map<String, dynamic>> _profileRequest(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    Future<http.Response> send() async {
+      final request = http.Request('PATCH', _uri(path))
+        ..headers.addAll(_authHeaders)
+        ..body = jsonEncode(body);
+      return http.Response.fromStream(
+        await _client.send(request).timeout(const Duration(seconds: 10)),
+      );
+    }
+
+    var response = await send();
+    var data = _decode(response);
+    if (response.statusCode == 401 &&
+        data['error'] == 'Token tidak valid.' &&
+        await _refreshAccess()) {
+      response = await send();
+      data = _decode(response);
+    }
+    if (response.statusCode != 200) {
+      throw BackendException(
+        data['error']?.toString() ?? 'Perubahan profil online gagal.',
+        response.statusCode,
+      );
+    }
+    return data;
+  }
+
   Future<void> _adminUserRequest(
     String method,
     String path,
