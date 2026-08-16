@@ -1,0 +1,35 @@
+name: Supabase RLS tests
+
+on:
+  push:
+    paths:
+      - 'supabase/**'
+      - 'tool/check_rls_tests.ps1'
+      - 'tool/run_rls_tests.ps1'
+      - '.github/workflows/supabase-rls-tests.yml'
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'tool/check_rls_tests.ps1'
+      - 'tool/run_rls_tests.ps1'
+      - '.github/workflows/supabase-rls-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+
+      - name: Start isolated Supabase
+        run: supabase start
+
+      - name: Run pgTAP RLS suite
+        run: supabase test db
