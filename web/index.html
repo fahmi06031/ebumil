@@ -41,6 +41,50 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    (async function startFlutter() {
+      const isLocalhost =
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === 'localhost';
+
+      if (isLocalhost && 'serviceWorker' in navigator) {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+
+          if ('caches' in window) {
+            const cacheNames = await caches.keys();
+            await Promise.all(
+              cacheNames
+                .filter((name) =>
+                  name === 'flutter-app-cache' || name === 'flutter-temp-cache')
+                .map((name) => caches.delete(name)),
+            );
+          }
+
+          // An unregistered worker can keep controlling the current document
+          // until it is reloaded. Reload once, then continue with clean assets.
+          if (
+            navigator.serviceWorker.controller &&
+            sessionStorage.getItem('sip-bumil-sw-reset') !== 'done'
+          ) {
+            sessionStorage.setItem('sip-bumil-sw-reset', 'done');
+            window.location.reload();
+            return;
+          }
+          sessionStorage.removeItem('sip-bumil-sw-reset');
+        } catch (error) {
+          console.warn('Pembersihan cache Flutter lokal gagal.', error);
+        }
+      }
+
+      const bootstrap = document.createElement('script');
+      bootstrap.src = isLocalhost
+        ? `flutter_bootstrap.js?v=${Date.now()}`
+        : 'flutter_bootstrap.js';
+      bootstrap.async = true;
+      document.body.appendChild(bootstrap);
+    })();
+  </script>
 </body>
 </html>

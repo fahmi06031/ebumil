@@ -34,6 +34,8 @@ class SipBumilServer {
       ..post('/api/v1/auth/login', _login)
       ..post('/api/v1/auth/register', _register)
       ..post('/api/v1/auth/refresh', _refresh)
+      ..patch('/api/v1/profile/name', _updateOwnName)
+      ..patch('/api/v1/profile/password', _changeOwnPassword)
       ..post('/api/v1/sync/push', _push)
       ..get('/api/v1/sync/pull', _pull)
       ..get('/api/v1/admin/audit', _audit)
@@ -123,6 +125,73 @@ class SipBumilServer {
         email: user['email'] as String,
         role: user['role'] as String,
       ),
+      'expiresIn': 900,
+    });
+  }
+
+  Future<Response> _updateOwnName(Request request) async {
+    final auth = _auth(request);
+    if (auth == null) return _json({'error': 'Token tidak valid.'}, 401);
+    if (!{'BIDAN', 'IBU_HAMIL'}.contains(auth['role'])) {
+      return _json({'error': 'Profil mandiri hanya untuk Ibu dan Bidan.'}, 403);
+    }
+    final body = await _body(request);
+    final name = (body['name'] ?? '').toString().trim().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+    if (name.length < 2 || name.length > 120) {
+      return _json({
+        'error': 'Nama harus terdiri dari 2 sampai 120 karakter.',
+      }, 422);
+    }
+    final email = auth['sub'] as String;
+    if (!database.updateOwnName(email, name)) {
+      return _json({'error': 'Akun tidak ditemukan atau tidak aktif.'}, 404);
+    }
+    database.audit(
+      email,
+      auth['role'] as String,
+      'PROFILE_NAME_UPDATED',
+      'user',
+      'user:$email',
+      'Pemilik akun memperbarui nama profil.',
+    );
+    return _json({'status': 'updated', 'name': name});
+  }
+
+  Future<Response> _changeOwnPassword(Request request) async {
+    final auth = _auth(request);
+    if (auth == null) return _json({'error': 'Token tidak valid.'}, 401);
+    if (!{'BIDAN', 'IBU_HAMIL'}.contains(auth['role'])) {
+      return _json({'error': 'Profil mandiri hanya untuk Ibu dan Bidan.'}, 403);
+    }
+    final body = await _body(request);
+    final currentPassword = (body['currentPassword'] ?? '').toString();
+    final newPassword = (body['newPassword'] ?? '').toString();
+    if (newPassword.length < 8 || currentPassword == newPassword) {
+      return _json({
+        'error': 'Kata sandi baru minimal 8 karakter dan harus berbeda.',
+      }, 422);
+    }
+    final email = auth['sub'] as String;
+    if (!database.changeOwnPassword(email, currentPassword, newPassword)) {
+      return _json({'error': 'Kata sandi saat ini tidak sesuai.'}, 401);
+    }
+    final device = (body['deviceId'] ?? 'unknown').toString();
+    final role = auth['role'] as String;
+    database.audit(
+      email,
+      role,
+      'PROFILE_PASSWORD_UPDATED',
+      'user',
+      'user:$email',
+      'Pemilik akun memperbarui kata sandi.',
+    );
+    return _json({
+      'status': 'updated',
+      'accessToken': tokens.issue(email: email, role: role),
+      'refreshToken': database.createRefreshSession(email, device),
       'expiresIn': 900,
     });
   }
@@ -328,7 +397,8 @@ class SipBumilServer {
         final headers = {
           'access-control-allow-origin': allowedOrigin,
           'access-control-allow-headers': 'Origin, Content-Type, Authorization',
-          'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'access-control-allow-methods':
+              'GET, POST, PUT, PATCH, DELETE, OPTIONS',
         };
         if (request.method == 'OPTIONS') {
           return Response.ok('', headers: headers);

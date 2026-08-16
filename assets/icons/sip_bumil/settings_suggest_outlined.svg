@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="settings_suggest_outlined">
+  <g fill="none" stroke="#5748D8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="29" cy="34" r="12" /><circle cx="29" cy="34" r="4" /><path d="M29 15L29 20"/><path d="M29 48L29 53"/><path d="M10 34L15 34"/><path d="M43 34L48 34"/><path d="M49 8v8M45 12h8" /><path d="M52 20v6M49 23h6" /></g>
+  <circle cx="49" cy="12" r="4" fill="#FF78A6"/>
+</svg>

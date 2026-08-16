@@ -25,25 +25,25 @@ class AdvancedServicesScreen extends StatelessWidget {
     final tiles = switch (actor.role) {
       'IBU_HAMIL' => [
         (
-          Icons.timeline_rounded,
+          'timeline_rounded',
           'Pendampingan ANC',
           'Timeline, jadwal, checklist, dan catatan suplemen',
           const AncAndCompanionScreen(),
         ),
         (
-          Icons.local_hospital_outlined,
+          'local_hospital_outlined',
           'Status Rujukan',
           'Lihat progres dan unduh ringkasan rujukan',
           const ReferralScreen(),
         ),
         (
-          Icons.event_available_rounded,
+          'event_available_rounded',
           'Kalender Janji',
           'Filter jadwal dan riwayat perubahan layanan',
           const AppointmentOperationsScreen(),
         ),
         (
-          Icons.privacy_tip_outlined,
+          'privacy_tip_outlined',
           'Privasi & Data Saya',
           'Persetujuan, notifikasi, dan ekspor data akun',
           const PrivacyAndPreferencesScreen(),
@@ -51,37 +51,37 @@ class AdvancedServicesScreen extends StatelessWidget {
       ],
       'BIDAN' => [
         (
-          Icons.calendar_view_month_rounded,
+          'calendar_view_month_rounded',
           'Manajemen ANC',
           'Buat jadwal dan tindak lanjuti kunjungan terlewat',
           const AncAndCompanionScreen(),
         ),
         (
-          Icons.local_hospital_rounded,
+          'local_hospital_rounded',
           'Rujukan',
           'Buat rujukan dan perbarui statusnya',
           const ReferralScreen(),
         ),
         (
-          Icons.event_note_rounded,
+          'event_note_rounded',
           'Antrean & Jadwal',
           'Kalender pelayanan dan pengelolaan status janji',
           const AppointmentOperationsScreen(),
         ),
         (
-          Icons.child_friendly_rounded,
+          'child_friendly_rounded',
           'Pascapersalinan',
           'Arsip kehamilan dan jadwal tindak lanjut nifas',
           const PostpartumScreen(),
         ),
         (
-          Icons.analytics_outlined,
+          'analytics_outlined',
           'Laporan',
           'Analitik SQLite aktual dan ekspor PDF/CSV',
           const ReportsScreen(),
         ),
         (
-          Icons.privacy_tip_outlined,
+          'privacy_tip_outlined',
           'Privasi & Notifikasi',
           'Jam tenang dan permintaan ekspor data',
           const PrivacyAndPreferencesScreen(),
@@ -89,31 +89,31 @@ class AdvancedServicesScreen extends StatelessWidget {
       ],
       _ => [
         (
-          Icons.analytics_rounded,
+          'analytics_rounded',
           'Laporan & Analitik',
           'Statistik ANC, janji, rujukan, risiko, dan aktivitas',
           const ReportsScreen(),
         ),
         (
-          Icons.storage_rounded,
+          'storage_rounded',
           'Backup & Portabilitas',
           'Backup terenkripsi, restore, JSON, CSV, dan PDF',
           const DataManagementScreen(),
         ),
         (
-          Icons.calendar_view_month_rounded,
+          'calendar_view_month_rounded',
           'Statistik ANC',
           'Filter jadwal aktual tanpa mengubah data medis',
           const AncAndCompanionScreen(),
         ),
         (
-          Icons.local_hospital_outlined,
+          'local_hospital_outlined',
           'Laporan Rujukan',
           'Pantau status rujukan tanpa menentukan diagnosis',
           const ReferralScreen(),
         ),
         (
-          Icons.security_rounded,
+          'security_rounded',
           'Keamanan & Privasi',
           'Timeout sesi, notifikasi, dan ekspor akun',
           const PrivacyAndPreferencesScreen(),
@@ -133,10 +133,10 @@ class AdvancedServicesScreen extends StatelessWidget {
           }
           if (index == 1) {
             return AppListTileCard(
-              icon: Icons.sync_rounded,
+              icon: 'sync_rounded',
               title: 'Sinkronisasi Antarperangkat',
               subtitle: 'Periksa status data dan perubahan terbaru',
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const AppSvgIcon('chevron_right_rounded'),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const SyncCenterScreen()),
@@ -148,7 +148,7 @@ class AdvancedServicesScreen extends StatelessWidget {
             icon: tile.$1,
             title: tile.$2,
             subtitle: tile.$3,
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSvgIcon('chevron_right_rounded'),
             onTap: () {
               context.read<AppState>().trackPage(tile.$2);
               Navigator.push(
@@ -235,7 +235,7 @@ class SyncCenterScreen extends StatelessWidget {
                               color: Colors.white,
                             ),
                           )
-                        : const Icon(Icons.sync_rounded),
+                        : const AppSvgIcon('sync_rounded'),
                     label: Text(
                       app.syncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang',
                     ),
@@ -255,7 +255,7 @@ class SyncCenterScreen extends StatelessWidget {
                                     const ConflictResolutionScreen(),
                               ),
                             ),
-                      icon: const Icon(Icons.merge_type_rounded),
+                      icon: const AppSvgIcon('merge_type_rounded'),
                       label: const Text('Tinjau Konflik Satu per Satu'),
                     ),
                   ),
@@ -319,7 +319,7 @@ class _ConflictResolutionScreenState extends State<ConflictResolutionScreen> {
             return const Padding(
               padding: EdgeInsets.all(20),
               child: AppEmptyState(
-                icon: Icons.check_circle_outline_rounded,
+                icon: 'check_circle_outline_rounded',
                 message: 'Tidak ada konflik yang menunggu.',
               ),
             );
@@ -470,7 +470,7 @@ class _AncAndCompanionScreenState extends State<AncAndCompanionScreen> {
           : 'Jadwal dan tindak lanjut tanpa diagnosis otomatis.',
       action: actor.role == 'BIDAN'
           ? AppRoundedIconButton(
-              icon: Icons.add_rounded,
+              icon: 'add_rounded',
               tooltip: 'Tambah jadwal ANC',
               onPressed: () => _addAnc(app),
             )
@@ -503,7 +503,7 @@ class _AncAndCompanionScreenState extends State<AncAndCompanionScreen> {
               const SizedBox(height: 18),
               if (filtered.isEmpty)
                 const AppEmptyState(
-                  icon: Icons.event_busy_outlined,
+                  icon: 'event_busy_outlined',
                   message:
                       'Belum ada jadwal ANC. Jadwal baru akan tampil di bagian ini.',
                 )
@@ -542,8 +542,8 @@ class _AncAndCompanionScreenState extends State<AncAndCompanionScreen> {
                                 children: [
                                   TextButton.icon(
                                     onPressed: () => _editAnc(app, item),
-                                    icon: const Icon(
-                                      Icons.edit_calendar_rounded,
+                                    icon: const AppSvgIcon(
+                                      'edit_calendar_rounded',
                                     ),
                                     label: const Text('Ubah jadwal'),
                                   ),
@@ -717,14 +717,14 @@ class _MotherCompanionSectionsState extends State<_MotherCompanionSections> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: AppListTileCard(
-                    icon: Icons.medication_outlined,
+                    icon: 'medication_outlined',
                     title: item.supplementName,
                     subtitle: _advancedDate.format(item.consumedAt),
                   ),
                 ),
               AppPillButton(
                 label: 'Tambah Catatan Pengguna',
-                icon: Icons.add_rounded,
+                icon: 'add_rounded',
                 secondary: true,
                 onPressed: () async {
                   final name = await _showTextDialog(
@@ -764,7 +764,7 @@ class _MotherCompanionSectionsState extends State<_MotherCompanionSections> {
               const SizedBox(height: 12),
               AppPillButton(
                 label: 'Lihat Kontak Layanan',
-                icon: Icons.call_outlined,
+                icon: 'call_outlined',
                 secondary: true,
                 onPressed: () => showDialog<void>(
                   context: context,
@@ -804,7 +804,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           'Prioritas dan alasan berasal dari input bidan, bukan keputusan otomatis.',
       action: actor.role == 'BIDAN'
           ? AppRoundedIconButton(
-              icon: Icons.add_rounded,
+              icon: 'add_rounded',
               tooltip: 'Buat rujukan',
               onPressed: () => _createReferral(app),
             )
@@ -837,7 +837,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
               const SizedBox(height: 16),
               if (items.isEmpty)
                 const AppEmptyState(
-                  icon: Icons.local_hospital_outlined,
+                  icon: 'local_hospital_outlined',
                   message:
                       'Belum ada rujukan. Riwayat rujukan akan tampil di sini.',
                 )
@@ -880,14 +880,16 @@ class _ReferralScreenState extends State<ReferralScreen> {
                                   if (!context.mounted) return;
                                   _showMessage(context, 'PDF rujukan dibuat.');
                                 },
-                                icon: const Icon(Icons.picture_as_pdf_outlined),
+                                icon: const AppSvgIcon(
+                                  'picture_as_pdf_outlined',
+                                ),
                                 label: const Text('PDF'),
                               ),
                               if (actor.role == 'BIDAN' &&
                                   item.status == 'DRAFT')
                                 TextButton.icon(
                                   onPressed: () => _editReferral(app, item),
-                                  icon: const Icon(Icons.edit_note_rounded),
+                                  icon: const AppSvgIcon('edit_note_rounded'),
                                   label: const Text('Ubah draft'),
                                 ),
                               if (actor.role == 'BIDAN' && actions.isNotEmpty)
@@ -1039,7 +1041,7 @@ class _AppointmentOperationsScreenState
               const SizedBox(height: 16),
               if (items.isEmpty)
                 const AppEmptyState(
-                  icon: Icons.event_busy_rounded,
+                  icon: 'event_busy_rounded',
                   message:
                       'Tidak ada jadwal. Ubah filter untuk melihat jadwal lainnya.',
                 )
@@ -1052,12 +1054,12 @@ class _AppointmentOperationsScreenState
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: AppListTileCard(
-                      icon: Icons.calendar_month_rounded,
+                      icon: 'calendar_month_rounded',
                       title: '${entry.$1 + 1}. ${entry.$2.purpose}',
                       subtitle:
                           '${_advancedDate.format(entry.$2.requestedAt)} • ${entry.$2.status}',
                       trailing: actions.isEmpty
-                          ? const Icon(Icons.lock_outline_rounded)
+                          ? const AppSvgIcon('lock_outline_rounded')
                           : PopupMenuButton<String>(
                               tooltip: 'Aksi janji temu',
                               onSelected: (value) =>
@@ -1235,7 +1237,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 children: [
                   AppPillButton(
                     label: 'Ekspor CSV',
-                    icon: Icons.table_view_outlined,
+                    icon: 'table_view_outlined',
                     expand: false,
                     secondary: true,
                     onPressed: () async {
@@ -1246,7 +1248,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                   AppPillButton(
                     label: 'Ekspor PDF',
-                    icon: Icons.picture_as_pdf_outlined,
+                    icon: 'picture_as_pdf_outlined',
                     expand: false,
                     onPressed: () async {
                       await service.exportReportPdf(actor);
@@ -1297,7 +1299,14 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+                AppSvgIcon(
+                  'warning_amber_rounded',
+                  semanticLabel: 'Peringatan',
+                  colorFilter: ColorFilter.mode(
+                    AppColors.warning,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1313,13 +1322,13 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
             obscureText: true,
             decoration: const InputDecoration(
               labelText: 'Kata sandi backup (minimal 8 karakter)',
-              prefixIcon: Icon(Icons.lock_outline_rounded),
+              prefixIcon: AppSvgIcon('lock_outline_rounded'),
             ),
           ),
           const SizedBox(height: 14),
           AppPillButton(
             label: busy ? 'Memproses...' : 'Buat Backup Terenkripsi',
-            icon: Icons.backup_outlined,
+            icon: 'backup_outlined',
             onPressed: busy
                 ? null
                 : () => _run(
@@ -1329,7 +1338,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
           const SizedBox(height: 10),
           AppPillButton(
             label: 'Restore Backup',
-            icon: Icons.restore_rounded,
+            icon: 'restore_rounded',
             secondary: true,
             onPressed: busy
                 ? null
@@ -1344,7 +1353,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
           const SizedBox(height: 10),
           AppPillButton(
             label: 'Import Data Demo',
-            icon: Icons.dataset_outlined,
+            icon: 'dataset_outlined',
             secondary: true,
             onPressed: busy
                 ? null
@@ -1354,7 +1363,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
             const SizedBox(height: 10),
             AppPillButton(
               label: 'Reset Data Demo (Development)',
-              icon: Icons.restart_alt_rounded,
+              icon: 'restart_alt_rounded',
               secondary: true,
               onPressed: busy
                   ? null
@@ -1392,7 +1401,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
               final items = snapshot.data ?? [];
               if (items.isEmpty) {
                 return const AppEmptyState(
-                  icon: Icons.history_rounded,
+                  icon: 'history_rounded',
                   message:
                       'Belum ada riwayat. Aktivitas backup dan restore akan dicatat di sini.',
                 );
@@ -1404,8 +1413,8 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: AppListTileCard(
                           icon: item.operation == 'BACKUP'
-                              ? Icons.backup_outlined
-                              : Icons.restore_rounded,
+                              ? 'backup_outlined'
+                              : 'restore_rounded',
                           title: '${item.operation} • ${item.status}',
                           subtitle: '${item.fileName} • ${item.sizeBytes} byte',
                         ),
@@ -1556,7 +1565,7 @@ class _PrivacyAndPreferencesScreenState
           const SizedBox(height: 14),
           AppPillButton(
             label: 'Minta Ekspor Data Akun',
-            icon: Icons.download_rounded,
+            icon: 'download_rounded',
             secondary: true,
             onPressed: () async {
               await SecureDataService(app.repository).exportAccountJson(actor);
@@ -1588,7 +1597,7 @@ class _PrivacyAndPreferencesScreenState
                       if (minutes == null) return;
                       await app.updateSessionTimeout(minutes);
                     },
-                    icon: const Icon(Icons.timer_outlined),
+                    icon: const AppSvgIcon('timer_outlined'),
                     label: const Text('Ubah Timeout Sesi'),
                   ),
                 ],
@@ -1628,10 +1637,10 @@ class _PostpartumScreenState extends State<PostpartumScreen> {
             itemBuilder: (_, index) {
               final mother = snapshot.data![index];
               return AppListTileCard(
-                icon: Icons.pregnant_woman_rounded,
+                icon: 'pregnant_woman_rounded',
                 title: mother.name,
                 subtitle: 'Arsipkan kehamilan dengan hasil input bidan',
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const AppSvgIcon('chevron_right_rounded'),
                 onTap: () => _complete(app, mother),
               );
             },
@@ -1703,7 +1712,7 @@ class _AdvancedScaffold extends StatelessWidget {
               title: title,
               subtitle: subtitle,
               leading: AppRoundedIconButton(
-                icon: Icons.arrow_back_rounded,
+                icon: 'arrow_back_rounded',
                 tooltip: 'Kembali',
                 onPressed: () => Navigator.pop(context),
               ),
@@ -1730,11 +1739,13 @@ class _LocalIndicator extends StatelessWidget {
           : AppColors.lavenderSurface,
       child: Row(
         children: [
-          Icon(
-            hasOnlineSession
-                ? Icons.cloud_done_rounded
-                : Icons.offline_bolt_rounded,
-            color: hasOnlineSession ? AppColors.success : AppColors.primary,
+          AppSvgIcon(
+            hasOnlineSession ? 'cloud_done_rounded' : 'offline_bolt_rounded',
+            semanticLabel: hasOnlineSession ? 'Online' : 'Offline',
+            colorFilter: ColorFilter.mode(
+              hasOnlineSession ? AppColors.success : AppColors.primary,
+              BlendMode.srcIn,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1803,7 +1814,7 @@ Future<(int, DateTime, String, String?)?> _showAncDialog(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Tanggal dan waktu'),
                   subtitle: Text(_advancedDate.format(time)),
-                  trailing: const Icon(Icons.edit_calendar_rounded),
+                  trailing: const AppSvgIcon('edit_calendar_rounded'),
                   onTap: () async {
                     final selected = await _pickFutureDateTime(dialogContext);
                     if (selected != null) setDialog(() => time = selected);
@@ -1874,7 +1885,7 @@ Future<(DateTime, String, String?)?> _showEditAncDialog(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Tanggal dan waktu'),
                     subtitle: Text(_advancedDate.format(time)),
-                    trailing: const Icon(Icons.edit_calendar_rounded),
+                    trailing: const AppSvgIcon('edit_calendar_rounded'),
                     onTap: () async {
                       final selected = await _pickFutureDateTime(
                         dialogContext,
@@ -2241,16 +2252,16 @@ String _reportLabel(String key) => switch (key) {
   _ => key,
 };
 
-IconData _reportIcon(String key) => switch (key) {
-  'activeMothers' => Icons.pregnant_woman_rounded,
-  'checkups' => Icons.fact_check_outlined,
-  'upcomingAnc' => Icons.event_available_rounded,
-  'missedAnc' => Icons.event_busy_rounded,
-  'appointments' => Icons.calendar_month_rounded,
-  'referrals' => Icons.local_hospital_outlined,
-  'risk' => Icons.health_and_safety_outlined,
-  'chatMessages' => Icons.chat_bubble_outline_rounded,
-  'articles' => Icons.article_outlined,
-  'activeUsers' => Icons.people_outline_rounded,
-  _ => Icons.analytics_outlined,
+String _reportIcon(String key) => switch (key) {
+  'activeMothers' => 'pregnant_woman_rounded',
+  'checkups' => 'fact_check_outlined',
+  'upcomingAnc' => 'event_available_rounded',
+  'missedAnc' => 'event_busy_rounded',
+  'appointments' => 'calendar_month_rounded',
+  'referrals' => 'local_hospital_outlined',
+  'risk' => 'health_and_safety_outlined',
+  'chatMessages' => 'chat_bubble_outline_rounded',
+  'articles' => 'article_outlined',
+  'activeUsers' => 'people_outline_rounded',
+  _ => 'analytics_outlined',
 };

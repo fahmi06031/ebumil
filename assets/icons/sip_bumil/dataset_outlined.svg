@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="dataset_outlined">
+  <g fill="none" stroke="#5748D8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15c0-5 10-9 22-9s22 4 22 9-10 9-22 9-22-4-22-9Z" /><path d="M10 15v17c0 5 10 9 22 9s22-4 22-9V15" /><path d="M10 32v17c0 5 10 9 22 9s22-4 22-9V32" /></g>
+  <circle cx="45" cy="49" r="4" fill="#FF78A6"/>
+</svg>

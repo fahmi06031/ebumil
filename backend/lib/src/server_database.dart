@@ -135,6 +135,35 @@ class ServerDatabase {
     return db.updatedRows > 0;
   }
 
+  bool updateOwnName(String email, String name) {
+    db.execute(
+      'UPDATE users SET name=? WHERE email=? COLLATE NOCASE AND is_active=1',
+      [name, email],
+    );
+    if (db.updatedRows == 0) return false;
+    publishUserRecord(email);
+    return true;
+  }
+
+  bool changeOwnPassword(
+    String email,
+    String currentPassword,
+    String newPassword,
+  ) {
+    final user = authenticate(email, currentPassword);
+    if (user == null) return false;
+    final salt = randomToken(18);
+    db.execute(
+      "UPDATE users SET password_hash=?,password_salt=?,password_algorithm='PBKDF2_SHA256',failed_attempts=0,locked_until=NULL WHERE email=? COLLATE NOCASE AND is_active=1",
+      [hashPassword(newPassword, salt), salt, email],
+    );
+    if (db.updatedRows == 0) return false;
+    db.execute('DELETE FROM refresh_sessions WHERE email=? COLLATE NOCASE', [
+      email,
+    ]);
+    return true;
+  }
+
   void publishUserRecord(String email) {
     final rows = db.select(
       'SELECT name,email,role,is_active FROM users WHERE email=? COLLATE NOCASE',
@@ -150,13 +179,20 @@ class ServerDatabase {
       'isActive': user['is_active'] == 1,
       'village': 'Desa Wabula',
     });
+    final existing = db.select(
+      'SELECT version FROM records WHERE entity_type=? AND entity_key=?',
+      ['user', 'user:${user['email']}'],
+    );
+    final version = existing.isEmpty
+        ? 1
+        : (existing.first['version'] as int) + 1;
     db.execute(
       'INSERT OR REPLACE INTO records(entity_type,entity_key,payload,version,owner_email,updated_by,updated_at,deleted_at) VALUES(?,?,?,?,?,?,?,NULL)',
       [
         'user',
         'user:${user['email']}',
         payload,
-        1,
+        version,
         user['email'],
         user['email'],
         now,
@@ -168,7 +204,7 @@ class ServerDatabase {
         'user',
         'user:${user['email']}',
         payload,
-        1,
+        version,
         user['email'],
         user['email'],
         now,

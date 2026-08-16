@@ -2049,6 +2049,305 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   }
 }
 
+class $ProfilePhotosTable extends ProfilePhotos
+    with TableInfo<$ProfilePhotosTable, ProfilePhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilePhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [userId, bytes, mimeType, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfilePhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mimeTypeMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  ProfilePhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfilePhoto(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProfilePhotosTable createAlias(String alias) {
+    return $ProfilePhotosTable(attachedDatabase, alias);
+  }
+}
+
+class ProfilePhoto extends DataClass implements Insertable<ProfilePhoto> {
+  final int userId;
+  final Uint8List bytes;
+  final String mimeType;
+  final DateTime updatedAt;
+  const ProfilePhoto({
+    required this.userId,
+    required this.bytes,
+    required this.mimeType,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<int>(userId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['mime_type'] = Variable<String>(mimeType);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ProfilePhotosCompanion toCompanion(bool nullToAbsent) {
+    return ProfilePhotosCompanion(
+      userId: Value(userId),
+      bytes: Value(bytes),
+      mimeType: Value(mimeType),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProfilePhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfilePhoto(
+      userId: serializer.fromJson<int>(json['userId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      mimeType: serializer.fromJson<String>(json['mimeType']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<int>(userId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'mimeType': serializer.toJson<String>(mimeType),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ProfilePhoto copyWith({
+    int? userId,
+    Uint8List? bytes,
+    String? mimeType,
+    DateTime? updatedAt,
+  }) => ProfilePhoto(
+    userId: userId ?? this.userId,
+    bytes: bytes ?? this.bytes,
+    mimeType: mimeType ?? this.mimeType,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ProfilePhoto copyWithCompanion(ProfilePhotosCompanion data) {
+    return ProfilePhoto(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilePhoto(')
+          ..write('userId: $userId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(userId, $driftBlobEquality.hash(bytes), mimeType, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfilePhoto &&
+          other.userId == this.userId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.mimeType == this.mimeType &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProfilePhotosCompanion extends UpdateCompanion<ProfilePhoto> {
+  final Value<int> userId;
+  final Value<Uint8List> bytes;
+  final Value<String> mimeType;
+  final Value<DateTime> updatedAt;
+  const ProfilePhotosCompanion({
+    this.userId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ProfilePhotosCompanion.insert({
+    this.userId = const Value.absent(),
+    required Uint8List bytes,
+    required String mimeType,
+    this.updatedAt = const Value.absent(),
+  }) : bytes = Value(bytes),
+       mimeType = Value(mimeType);
+  static Insertable<ProfilePhoto> custom({
+    Expression<int>? userId,
+    Expression<Uint8List>? bytes,
+    Expression<String>? mimeType,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (bytes != null) 'bytes': bytes,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ProfilePhotosCompanion copyWith({
+    Value<int>? userId,
+    Value<Uint8List>? bytes,
+    Value<String>? mimeType,
+    Value<DateTime>? updatedAt,
+  }) {
+    return ProfilePhotosCompanion(
+      userId: userId ?? this.userId,
+      bytes: bytes ?? this.bytes,
+      mimeType: mimeType ?? this.mimeType,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilePhotosCompanion(')
+          ..write('userId: $userId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PregnanciesTable extends Pregnancies
     with TableInfo<$PregnanciesTable, Pregnancy> {
   @override
@@ -24757,6 +25056,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UsersTable users = $UsersTable(this);
   late final $SessionsTable sessions = $SessionsTable(this);
+  late final $ProfilePhotosTable profilePhotos = $ProfilePhotosTable(this);
   late final $PregnanciesTable pregnancies = $PregnanciesTable(this);
   late final $PregnancyAssignmentsTable pregnancyAssignments =
       $PregnancyAssignmentsTable(this);
@@ -24799,6 +25099,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
     sessions,
+    profilePhotos,
     pregnancies,
     pregnancyAssignments,
     appointments,
@@ -24906,6 +25207,24 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_sessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProfilePhotosTable, List<ProfilePhoto>>
+  _profilePhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.profilePhotos,
+    aliasName: 'users__id__profile_photos__user_id',
+  );
+
+  $$ProfilePhotosTableProcessedTableManager get profilePhotosRefs {
+    final manager = $$ProfilePhotosTableTableManager(
+      $_db,
+      $_db.profilePhotos,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_profilePhotosRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -25563,6 +25882,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$SessionsTableFilterComposer(
             $db: $db,
             $table: $db.sessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> profilePhotosRefs(
+    Expression<bool> Function($$ProfilePhotosTableFilterComposer f) f,
+  ) {
+    final $$ProfilePhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.profilePhotos,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilePhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.profilePhotos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26483,6 +26827,31 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> profilePhotosRefs<T extends Object>(
+    Expression<T> Function($$ProfilePhotosTableAnnotationComposer a) f,
+  ) {
+    final $$ProfilePhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.profilePhotos,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilePhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profilePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> pregnanciesRefs<T extends Object>(
     Expression<T> Function($$PregnanciesTableAnnotationComposer a) f,
   ) {
@@ -27130,6 +27499,7 @@ class $$UsersTableTableManager
           User,
           PrefetchHooks Function({
             bool sessionsRefs,
+            bool profilePhotosRefs,
             bool pregnanciesRefs,
             bool pregnancyAssignmentsRefs,
             bool motherAppointments,
@@ -27293,6 +27663,7 @@ class $$UsersTableTableManager
           prefetchHooksCallback:
               ({
                 sessionsRefs = false,
+                profilePhotosRefs = false,
                 pregnanciesRefs = false,
                 pregnancyAssignmentsRefs = false,
                 motherAppointments = false,
@@ -27323,6 +27694,7 @@ class $$UsersTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (sessionsRefs) db.sessions,
+                    if (profilePhotosRefs) db.profilePhotos,
                     if (pregnanciesRefs) db.pregnancies,
                     if (pregnancyAssignmentsRefs) db.pregnancyAssignments,
                     if (motherAppointments) db.appointments,
@@ -27363,6 +27735,27 @@ class $$UsersTableTableManager
                                 table,
                                 p0,
                               ).sessionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (profilePhotosRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          ProfilePhoto
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._profilePhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).profilePhotosRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.userId == item.id,
@@ -27888,6 +28281,7 @@ typedef $$UsersTableProcessedTableManager =
       User,
       PrefetchHooks Function({
         bool sessionsRefs,
+        bool profilePhotosRefs,
         bool pregnanciesRefs,
         bool pregnancyAssignmentsRefs,
         bool motherAppointments,
@@ -28302,6 +28696,302 @@ typedef $$SessionsTableProcessedTableManager =
       $$SessionsTableUpdateCompanionBuilder,
       (Session, $$SessionsTableReferences),
       Session,
+      PrefetchHooks Function({bool userId})
+    >;
+typedef $$ProfilePhotosTableCreateCompanionBuilder =
+    ProfilePhotosCompanion Function({
+      Value<int> userId,
+      required Uint8List bytes,
+      required String mimeType,
+      Value<DateTime> updatedAt,
+    });
+typedef $$ProfilePhotosTableUpdateCompanionBuilder =
+    ProfilePhotosCompanion Function({
+      Value<int> userId,
+      Value<Uint8List> bytes,
+      Value<String> mimeType,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$ProfilePhotosTableReferences
+    extends BaseReferences<_$AppDatabase, $ProfilePhotosTable, ProfilePhoto> {
+  $$ProfilePhotosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) =>
+      db.users.createAlias('profile_photos__user_id__users__id');
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<int>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProfilePhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfilePhotosTable> {
+  $$ProfilePhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfilePhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfilePhotosTable> {
+  $$ProfilePhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfilePhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfilePhotosTable> {
+  $$ProfilePhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfilePhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfilePhotosTable,
+          ProfilePhoto,
+          $$ProfilePhotosTableFilterComposer,
+          $$ProfilePhotosTableOrderingComposer,
+          $$ProfilePhotosTableAnnotationComposer,
+          $$ProfilePhotosTableCreateCompanionBuilder,
+          $$ProfilePhotosTableUpdateCompanionBuilder,
+          (ProfilePhoto, $$ProfilePhotosTableReferences),
+          ProfilePhoto,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$ProfilePhotosTableTableManager(_$AppDatabase db, $ProfilePhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilePhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilePhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilePhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> userId = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ProfilePhotosCompanion(
+                userId: userId,
+                bytes: bytes,
+                mimeType: mimeType,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> userId = const Value.absent(),
+                required Uint8List bytes,
+                required String mimeType,
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ProfilePhotosCompanion.insert(
+                userId: userId,
+                bytes: bytes,
+                mimeType: mimeType,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ProfilePhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable: $$ProfilePhotosTableReferences
+                                    ._userIdTable(db),
+                                referencedColumn: $$ProfilePhotosTableReferences
+                                    ._userIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProfilePhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfilePhotosTable,
+      ProfilePhoto,
+      $$ProfilePhotosTableFilterComposer,
+      $$ProfilePhotosTableOrderingComposer,
+      $$ProfilePhotosTableAnnotationComposer,
+      $$ProfilePhotosTableCreateCompanionBuilder,
+      $$ProfilePhotosTableUpdateCompanionBuilder,
+      (ProfilePhoto, $$ProfilePhotosTableReferences),
+      ProfilePhoto,
       PrefetchHooks Function({bool userId})
     >;
 typedef $$PregnanciesTableCreateCompanionBuilder =
@@ -42769,6 +43459,8 @@ class $AppDatabaseManager {
       $$UsersTableTableManager(_db, _db.users);
   $$SessionsTableTableManager get sessions =>
       $$SessionsTableTableManager(_db, _db.sessions);
+  $$ProfilePhotosTableTableManager get profilePhotos =>
+      $$ProfilePhotosTableTableManager(_db, _db.profilePhotos);
   $$PregnanciesTableTableManager get pregnancies =>
       $$PregnanciesTableTableManager(_db, _db.pregnancies);
   $$PregnancyAssignmentsTableTableManager get pregnancyAssignments =>

@@ -202,6 +202,8 @@ class SecureDataService {
   Future<void> _replaceDatabase(Map<String, dynamic> tables) async {
     final db = repository.db;
     await db.transaction(() async {
+      // Foto adalah cache dari Storage, bukan bagian dari arsip JSON.
+      await db.customStatement('DELETE FROM "profile_photos"');
       for (final table in _tables.reversed) {
         await db.customStatement('DELETE FROM "$table"');
       }

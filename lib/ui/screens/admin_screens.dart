@@ -73,12 +73,12 @@ class _AdminNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      (Icons.dashboard_rounded, 'Dashboard'),
-      (Icons.manage_accounts_rounded, 'Pengguna'),
-      (Icons.article_rounded, 'Artikel'),
-      (Icons.hub_rounded, 'Master & Assignment'),
-      (Icons.history_rounded, 'Aktivitas'),
-      (Icons.person_rounded, 'Profil'),
+      ('dashboard_rounded', 'Dashboard'),
+      ('manage_accounts_rounded', 'Pengguna'),
+      ('article_rounded', 'Artikel'),
+      ('hub_rounded', 'Master & Assignment'),
+      ('history_rounded', 'Aktivitas'),
+      ('person_rounded', 'Profil'),
     ];
     return Container(
       color: Colors.white,
@@ -91,7 +91,7 @@ class _AdminNav extends StatelessWidget {
             radius: 27,
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            child: Icon(Icons.pregnant_woman_rounded, size: 30),
+            child: AppSvgIcon('pregnant_woman_rounded', size: 30),
           ),
           const SizedBox(height: 14),
           const Text('SIP BUMIL', style: AppTypography.sectionTitle),
@@ -109,7 +109,11 @@ class _AdminNav extends StatelessWidget {
                   selected: selected == i,
                   selectedTileColor: AppColors.lavenderSurface,
                   shape: const StadiumBorder(),
-                  leading: Icon(items[i].$1),
+                  leading: AppSvgIcon(
+                    items[i].$1,
+                    semanticLabel: items[i].$2,
+                    opacity: selected == i ? 1 : .56,
+                  ),
                   title: Text(items[i].$2),
                   onTap: () => onSelect(i),
                 ),
@@ -120,11 +124,7 @@ class _AdminNav extends StatelessWidget {
             color: AppColors.lavenderSurface,
             child: Row(
               children: [
-                Icon(
-                  Icons.verified_user_outlined,
-                  size: 18,
-                  color: AppColors.primaryDark,
-                ),
+                AppSvgIcon('verified_user_outlined', size: 18),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -163,7 +163,7 @@ class _AdminHeader extends StatelessWidget {
     );
     final menu = Builder(
       builder: (ctx) => AppRoundedIconButton(
-        icon: Icons.menu_rounded,
+        icon: 'menu_rounded',
         tooltip: 'Buka menu',
         onPressed: () => Scaffold.of(ctx).openDrawer(),
       ),
@@ -219,7 +219,7 @@ class AdminDashboard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppRoundedIconButton(
-                icon: Icons.grid_view_rounded,
+                icon: 'grid_view_rounded',
                 tooltip: 'Pusat layanan',
                 onPressed: () {
                   app.trackPage('Pusat Layanan');
@@ -233,7 +233,7 @@ class AdminDashboard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               AppRoundedIconButton(
-                icon: Icons.refresh_rounded,
+                icon: 'refresh_rounded',
                 tooltip: 'Muat ulang',
                 onPressed: context.read<AppState>().refresh,
               ),
@@ -262,10 +262,7 @@ class AdminDashboard extends StatelessWidget {
                       color: AppColors.lavenderSurface,
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.health_and_safety_outlined,
-                            color: AppColors.primary,
-                          ),
+                          AppSvgIcon('health_and_safety_outlined'),
                           SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -286,7 +283,7 @@ class AdminDashboard extends StatelessWidget {
                           child: AppStatCard(
                             label: 'Total pengguna',
                             value: '${users.length}',
-                            icon: Icons.people_rounded,
+                            icon: 'people_rounded',
                             color: AppColors.primary,
                           ),
                         ),
@@ -296,7 +293,7 @@ class AdminDashboard extends StatelessWidget {
                             label: 'Ibu hamil',
                             value:
                                 '${users.where((u) => u.role == 'IBU_HAMIL').length}',
-                            icon: Icons.pregnant_woman_rounded,
+                            icon: 'pregnant_woman_rounded',
                             color: AppColors.success,
                           ),
                         ),
@@ -306,7 +303,7 @@ class AdminDashboard extends StatelessWidget {
                             label: 'Janji menunggu',
                             value:
                                 '${appts.where((a) => a.status == 'PENDING').length}',
-                            icon: Icons.hourglass_top_rounded,
+                            icon: 'hourglass_top_rounded',
                             color: AppColors.warning,
                           ),
                         ),
@@ -315,7 +312,7 @@ class AdminDashboard extends StatelessWidget {
                           child: AppStatCard(
                             label: 'Artikel aktif',
                             value: '${articles.length}',
-                            icon: Icons.article_rounded,
+                            icon: 'article_rounded',
                             color: AppColors.info,
                           ),
                         ),
@@ -340,7 +337,7 @@ class AdminDashboard extends StatelessWidget {
                                   CircleAvatar(
                                     backgroundColor: AppColors.lavenderSurface,
                                     foregroundColor: AppColors.primary,
-                                    child: Icon(
+                                    child: AppSvgIcon(
                                       _activityIcon(activity.category),
                                     ),
                                   ),
@@ -407,7 +404,7 @@ class _AdminUsersState extends State<AdminUsers> {
           subtitle: 'Tambah, lihat, ubah, dan hapus akun berdasarkan peran.',
           action: AppPillButton(
             label: 'Pengguna Baru',
-            icon: Icons.person_add_alt_1_rounded,
+            icon: 'person_add_alt_1_rounded',
             expand: false,
             onPressed: () => _createUser(app),
           ),
@@ -421,7 +418,7 @@ class _AdminUsersState extends State<AdminUsers> {
                   onChanged: (v) => setState(() => query = v.toLowerCase()),
                   decoration: const InputDecoration(
                     hintText: 'Cari nama atau email',
-                    prefixIcon: Icon(Icons.search_rounded),
+                    prefixIcon: AppSvgIcon('search_rounded'),
                   ),
                 ),
               ),
@@ -505,8 +502,8 @@ class _AdminUsersState extends State<AdminUsers> {
                                     const PopupMenuItem(
                                       value: 'activate',
                                       child: ListTile(
-                                        leading: Icon(
-                                          Icons.mark_email_read_outlined,
+                                        leading: AppSvgIcon(
+                                          'mark_email_read_outlined',
                                         ),
                                         title: Text('Aktivasi online'),
                                       ),
@@ -514,7 +511,7 @@ class _AdminUsersState extends State<AdminUsers> {
                                     const PopupMenuItem(
                                       value: 'edit',
                                       child: ListTile(
-                                        leading: Icon(Icons.edit_outlined),
+                                        leading: AppSvgIcon('edit_outlined'),
                                         title: Text('Ubah'),
                                       ),
                                     ),
@@ -522,9 +519,12 @@ class _AdminUsersState extends State<AdminUsers> {
                                       const PopupMenuItem(
                                         value: 'delete',
                                         child: ListTile(
-                                          leading: Icon(
-                                            Icons.delete_outline,
-                                            color: AppColors.error,
+                                          leading: AppSvgIcon(
+                                            'delete_outline',
+                                            colorFilter: ColorFilter.mode(
+                                              AppColors.error,
+                                              BlendMode.srcIn,
+                                            ),
                                           ),
                                           title: Text('Hapus'),
                                         ),
@@ -693,12 +693,12 @@ class _UsersTable extends StatelessWidget {
                           IconButton(
                             tooltip: 'Kirim aktivasi online',
                             onPressed: () => onActivate(u),
-                            icon: const Icon(Icons.mark_email_read_outlined),
+                            icon: const AppSvgIcon('mark_email_read_outlined'),
                           ),
                           IconButton(
                             tooltip: 'Ubah pengguna',
                             onPressed: () => onEdit(u),
-                            icon: const Icon(Icons.edit_outlined),
+                            icon: const AppSvgIcon('edit_outlined'),
                           ),
                           IconButton(
                             tooltip: u.id == currentUserId
@@ -707,9 +707,12 @@ class _UsersTable extends StatelessWidget {
                             onPressed: u.id == currentUserId
                                 ? null
                                 : () => onDelete(u),
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: AppColors.error,
+                            icon: const AppSvgIcon(
+                              'delete_outline',
+                              colorFilter: ColorFilter.mode(
+                                AppColors.error,
+                                BlendMode.srcIn,
+                              ),
                             ),
                           ),
                         ],
@@ -761,7 +764,7 @@ Future<_UserFormData?> _showUserDialog(
                         : null,
                     decoration: const InputDecoration(
                       labelText: 'Nama lengkap',
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: AppSvgIcon('person_outline'),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -773,7 +776,7 @@ Future<_UserFormData?> _showUserDialog(
                         : null,
                     decoration: const InputDecoration(
                       labelText: 'Email',
-                      prefixIcon: Icon(Icons.mail_outline),
+                      prefixIcon: AppSvgIcon('mail_outline'),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -791,7 +794,7 @@ Future<_UserFormData?> _showUserDialog(
                       labelText: user == null
                           ? 'Kata sandi'
                           : 'Kata sandi baru (opsional)',
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const AppSvgIcon('lock_outline'),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -799,7 +802,7 @@ Future<_UserFormData?> _showUserDialog(
                     initialValue: selectedRole,
                     decoration: const InputDecoration(
                       labelText: 'Peran',
-                      prefixIcon: Icon(Icons.badge_outlined),
+                      prefixIcon: AppSvgIcon('badge_outlined'),
                     ),
                     items: const [
                       DropdownMenuItem(
@@ -868,7 +871,7 @@ class _AdminArticlesState extends State<AdminArticles> {
           subtitle: 'Konten edukasi yang tersedia di aplikasi ibu.',
           action: AppPillButton(
             label: 'Artikel Baru',
-            icon: Icons.add_rounded,
+            icon: 'add_rounded',
             expand: false,
             onPressed: () => _add(app),
           ),
@@ -890,7 +893,7 @@ class _AdminArticlesState extends State<AdminArticles> {
                         const CircleAvatar(
                           backgroundColor: AppColors.lavenderSurface,
                           foregroundColor: AppColors.primary,
-                          child: Icon(Icons.article_outlined),
+                          child: AppSvgIcon('article_outlined'),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -918,16 +921,19 @@ class _AdminArticlesState extends State<AdminArticles> {
                             PopupMenuItem(
                               value: 'edit',
                               child: ListTile(
-                                leading: Icon(Icons.edit_outlined),
+                                leading: AppSvgIcon('edit_outlined'),
                                 title: Text('Ubah'),
                               ),
                             ),
                             PopupMenuItem(
                               value: 'delete',
                               child: ListTile(
-                                leading: Icon(
-                                  Icons.delete_outline,
-                                  color: AppColors.error,
+                                leading: AppSvgIcon(
+                                  'delete_outline',
+                                  colorFilter: ColorFilter.mode(
+                                    AppColors.error,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
                                 title: Text('Hapus'),
                               ),
@@ -1201,7 +1207,7 @@ class _AdminMasterDataState extends State<AdminMasterData> {
               : 'Kelola konfigurasi operasional aplikasi yang tervalidasi.',
           action: AppPillButton(
             label: showAssignments ? 'Assignment Baru' : 'Data Master Baru',
-            icon: Icons.add_rounded,
+            icon: 'add_rounded',
             expand: false,
             onPressed: () => showAssignments
                 ? _createAssignment(app)
@@ -1214,12 +1220,12 @@ class _AdminMasterDataState extends State<AdminMasterData> {
             segments: const [
               ButtonSegment(
                 value: true,
-                icon: Icon(Icons.assignment_ind_outlined),
+                icon: AppSvgIcon('assignment_ind_outlined'),
                 label: Text('Assignment'),
               ),
               ButtonSegment(
                 value: false,
-                icon: Icon(Icons.tune_rounded),
+                icon: AppSvgIcon('tune_rounded'),
                 label: Text('Data Master'),
               ),
             ],
@@ -1254,7 +1260,7 @@ class _AdminMasterDataState extends State<AdminMasterData> {
       };
       if (assignments.isEmpty) {
         return const AppEmptyState(
-          icon: Icons.assignment_ind_outlined,
+          icon: 'assignment_ind_outlined',
           message:
               'Belum ada assignment. Tambahkan Bidan pendamping untuk ibu dengan kehamilan aktif.',
         );
@@ -1301,14 +1307,14 @@ class _AdminMasterDataState extends State<AdminMasterData> {
                       const PopupMenuItem(
                         value: 'end',
                         child: ListTile(
-                          leading: Icon(Icons.stop_circle_outlined),
+                          leading: AppSvgIcon('stop_circle_outlined'),
                           title: Text('Akhiri'),
                         ),
                       ),
                     const PopupMenuItem(
                       value: 'archive',
                       child: ListTile(
-                        leading: Icon(Icons.archive_outlined),
+                        leading: AppSvgIcon('archive_outlined'),
                         title: Text('Arsipkan'),
                       ),
                     ),
@@ -1329,7 +1335,7 @@ class _AdminMasterDataState extends State<AdminMasterData> {
       final settings = snapshot.data!;
       if (settings.isEmpty) {
         return const AppEmptyState(
-          icon: Icons.tune_rounded,
+          icon: 'tune_rounded',
           message:
               'Belum ada data master. Tambahkan konfigurasi operasional aplikasi.',
         );
@@ -1346,7 +1352,7 @@ class _AdminMasterDataState extends State<AdminMasterData> {
                 const CircleAvatar(
                   backgroundColor: AppColors.lavenderSurface,
                   foregroundColor: AppColors.primary,
-                  child: Icon(Icons.data_object_rounded),
+                  child: AppSvgIcon('data_object_rounded'),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1374,14 +1380,14 @@ class _AdminMasterDataState extends State<AdminMasterData> {
                     PopupMenuItem(
                       value: 'edit',
                       child: ListTile(
-                        leading: Icon(Icons.edit_outlined),
+                        leading: AppSvgIcon('edit_outlined'),
                         title: Text('Ubah'),
                       ),
                     ),
                     PopupMenuItem(
                       value: 'archive',
                       child: ListTile(
-                        leading: Icon(Icons.archive_outlined),
+                        leading: AppSvgIcon('archive_outlined'),
                         title: Text('Arsipkan'),
                       ),
                     ),
@@ -1714,7 +1720,7 @@ class _AdminActivityState extends State<AdminActivity> {
           title: 'Aktivitas Sistem',
           subtitle: 'Jejak audit seluruh aksi pengguna dan perubahan data.',
           action: AppRoundedIconButton(
-            icon: Icons.refresh_rounded,
+            icon: 'refresh_rounded',
             tooltip: 'Muat ulang aktivitas',
             onPressed: () => setState(() {}),
           ),
@@ -1728,7 +1734,7 @@ class _AdminActivityState extends State<AdminActivity> {
                     setState(() => query = value.toLowerCase()),
                 decoration: const InputDecoration(
                   hintText: 'Cari pelaku, aksi, atau deskripsi',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: AppSvgIcon('search_rounded'),
                 ),
               );
               final filter = DropdownButtonFormField<String>(
@@ -1792,7 +1798,7 @@ class _AdminActivityState extends State<AdminActivity> {
                 return const Padding(
                   padding: EdgeInsets.all(28),
                   child: AppEmptyState(
-                    icon: Icons.history_toggle_off_rounded,
+                    icon: 'history_toggle_off_rounded',
                     message: 'Tidak ada aktivitas yang sesuai dengan filter.',
                   ),
                 );
@@ -1809,7 +1815,7 @@ class _AdminActivityState extends State<AdminActivity> {
                         CircleAvatar(
                           backgroundColor: AppColors.lavenderSurface,
                           foregroundColor: AppColors.primary,
-                          child: Icon(_activityIcon(activity.category)),
+                          child: AppSvgIcon(_activityIcon(activity.category)),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -1868,20 +1874,20 @@ class _AdminActivityState extends State<AdminActivity> {
   }
 }
 
-IconData _activityIcon(String category) => switch (category) {
-  'Autentikasi' => Icons.login_rounded,
-  'Pengguna' => Icons.manage_accounts_rounded,
-  'Janji Temu' => Icons.calendar_month_rounded,
-  'Pemeriksaan' => Icons.fact_check_rounded,
-  'Konsultasi' => Icons.chat_bubble_outline_rounded,
-  'Notifikasi' => Icons.notifications_active_outlined,
-  'Artikel' => Icons.article_outlined,
-  'Assignment' => Icons.assignment_ind_outlined,
-  'Data Master' => Icons.data_object_rounded,
-  'Pengaturan' => Icons.tune_rounded,
-  'Data' => Icons.shield_outlined,
-  'Navigasi' => Icons.touch_app_outlined,
-  _ => Icons.settings_suggest_outlined,
+String _activityIcon(String category) => switch (category) {
+  'Autentikasi' => 'login_rounded',
+  'Pengguna' => 'manage_accounts_rounded',
+  'Janji Temu' => 'calendar_month_rounded',
+  'Pemeriksaan' => 'fact_check_rounded',
+  'Konsultasi' => 'chat_bubble_outline_rounded',
+  'Notifikasi' => 'notifications_active_outlined',
+  'Artikel' => 'article_outlined',
+  'Assignment' => 'assignment_ind_outlined',
+  'Data Master' => 'data_object_rounded',
+  'Pengaturan' => 'tune_rounded',
+  'Data' => 'shield_outlined',
+  'Navigasi' => 'touch_app_outlined',
+  _ => 'settings_suggest_outlined',
 };
 
 String _roleLabel(String role) => switch (role) {
@@ -1930,7 +1936,7 @@ class AdminProfile extends StatelessWidget {
               const SizedBox(height: 18),
               AppPillButton(
                 label: 'Keluar',
-                icon: Icons.logout_rounded,
+                icon: 'logout_rounded',
                 expand: false,
                 secondary: true,
                 onPressed: () async {

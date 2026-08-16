@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="touch_app_outlined">
+  <g fill="none" stroke="#5748D8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M25 33V17c0-4 2-7 6-7s6 3 6 7v13" /><path d="M37 27c5-4 10-1 10 4v3c5-3 9 0 9 5 0 10-8 17-18 17H27c-7 0-12-4-15-11l-3-8c-2-5 4-8 8-4l8 8" /></g>
+  <circle cx="16" cy="38" r="3" fill="#FF78A6"/>
+</svg>

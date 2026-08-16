@@ -51,6 +51,21 @@ class Sessions extends Table {
   IntColumn get version => integer().withDefault(const Constant(1))();
 }
 
+/// Cache perangkat untuk foto profil pemilik akun.
+///
+/// Foto cloud disimpan di Supabase Storage dan tidak dimasukkan ke outbox
+/// sinkronisasi berbasis JSON. Cache BLOB ini membuat avatar tetap tersedia
+/// ketika perangkat sedang offline.
+class ProfilePhotos extends Table {
+  IntColumn get userId => integer().references(Users, #id)();
+  BlobColumn get bytes => blob()();
+  TextColumn get mimeType => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {userId};
+}
+
 class Pregnancies extends Table with SyncMetadataColumns {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get motherId => integer().references(Users, #id)();
@@ -456,6 +471,7 @@ class RemoteIdentities extends Table {
   tables: [
     Users,
     Sessions,
+    ProfilePhotos,
     Pregnancies,
     PregnancyAssignments,
     Appointments,
@@ -497,7 +513,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.forTesting(super.e);
 
-  static const currentSchemaVersion = 20;
+  static const currentSchemaVersion = 21;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -654,6 +670,9 @@ class AppDatabase extends _$AppDatabase {
             'ON messages(client_message_id) WHERE client_message_id IS NOT NULL',
           );
         }
+      }
+      if (from < 21) {
+        await m.createTable(profilePhotos);
       }
     },
   );

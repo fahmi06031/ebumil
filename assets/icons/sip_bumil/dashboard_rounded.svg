@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="dashboard_rounded">
+  <g fill="none" stroke="#5748D8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="19" height="25" rx="5" /><rect x="36" y="9" width="19" height="15" rx="5" /><rect x="9" y="42" width="19" height="13" rx="5" /><rect x="36" y="32" width="19" height="23" rx="5" /></g>
+  <rect x="40" y="13" width="11" height="7" rx="3" fill="#FF78A6"/>
+</svg>

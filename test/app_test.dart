@@ -1,4 +1,5 @@
 import 'dart:ui' show Size;
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -65,6 +66,59 @@ void main() {
 
     expect(registered.role, 'IBU_HAMIL');
     expect(await repository.pregnancyFor(registered, registered.id), isNotNull);
+  });
+
+  test('ibu dan bidan dapat memperbarui profil sendiri dengan aman', () async {
+    await repository.seed();
+    for (final role in ['IBU_HAMIL', 'BIDAN']) {
+      final user = (await repository.usersByRole(role)).first;
+      final oldName = user.name;
+      expect(await repository.verifyOwnPassword(user, 'demo123'), isTrue);
+      final renamed = await repository.updateOwnName(
+        actor: user,
+        name: '$oldName Diperbarui',
+      );
+      expect(renamed.name, '$oldName Diperbarui');
+
+      await repository.changeOwnPassword(
+        actor: renamed,
+        currentPassword: 'demo123',
+        newPassword: 'password-baru-$role',
+      );
+      expect(await repository.login(user.email, 'demo123'), isNull);
+      expect(
+        await repository.login(user.email, 'password-baru-$role'),
+        isNotNull,
+      );
+    }
+  });
+
+  test('foto profil tervalidasi dan tersimpan pada cache lokal', () async {
+    await repository.seed();
+    final mother = (await repository.usersByRole('IBU_HAMIL')).first;
+    final bytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47]);
+    await repository.saveProfilePhoto(
+      actor: mother,
+      bytes: bytes,
+      mimeType: 'image/png',
+    );
+    expect(await repository.profilePhotoFor(mother.id), bytes);
+    expect(
+      () => repository.saveProfilePhoto(
+        actor: mother,
+        bytes: bytes,
+        mimeType: 'image/gif',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => repository.saveProfilePhoto(
+        actor: mother,
+        bytes: Uint8List(5 * 1024 * 1024 + 1),
+        mimeType: 'image/jpeg',
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('admin lokal tidak dapat membuat role istimewa tanpa server', () async {
@@ -1101,5 +1155,33 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  testWidgets('profil ibu dan bidan menyediakan pengaturan akun mandiri', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await repository.seed();
+
+    for (final role in ['IBU_HAMIL', 'BIDAN']) {
+      final state = AppState(repository)
+        ..currentUser = (await repository.usersByRole(role)).first
+        ..selectedTab = 4;
+      await tester.pumpWidget(SipBumilApp(state: state));
+      await tester.pumpAndSettle();
+      expect(find.text('Ubah foto profil'), findsOneWidget);
+      expect(find.text('Ubah nama'), findsOneWidget);
+      expect(find.text('Ubah kata sandi'), findsOneWidget);
+
+      await tester.tap(find.text('Ubah kata sandi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kata sandi saat ini'), findsOneWidget);
+      expect(find.text('Ulangi kata sandi baru'), findsOneWidget);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+    }
   });
 }

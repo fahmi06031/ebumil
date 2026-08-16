@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -30,6 +29,8 @@ class AppState extends ChangeNotifier {
       (_) {
         passwordRecoveryPending = true;
         currentUser = null;
+        profilePhotoBytes = null;
+        _profilePhotoUserId = null;
         error = null;
         notifyListeners();
       },
@@ -67,6 +68,8 @@ class AppState extends ChangeNotifier {
   final SyncStatusProvider syncStatus;
 
   User? currentUser;
+  Uint8List? profilePhotoBytes;
+  int? _profilePhotoUserId;
   bool initializing = true;
   String? initializationError;
   bool _initializationRunning = false;
@@ -93,6 +96,7 @@ class AppState extends ChangeNotifier {
   String? authNotice;
   DateTime? onlineSessionExpiresAt;
   bool _manualLogout = false;
+  bool _disposed = false;
   bool get syncing => syncStatus.isSyncing;
   bool peerTyping = false;
   bool peerOnline = false;
@@ -142,6 +146,7 @@ class AppState extends ChangeNotifier {
           authNotice = 'Sesi Supabase sebelumnya berhasil dipulihkan.';
           _restartSessionTimer();
           _startSyncTimer();
+          unawaited(loadProfilePhoto());
           if (online) unawaited(synchronizeNow());
         } else if (onlineAuth!.lastRestoreWasUnavailable) {
           currentUser = await repository.restoreValidatedOfflineSession();
@@ -153,6 +158,7 @@ class AppState extends ChangeNotifier {
                 'Supabase berhasil dipulihkan.';
             _restartSessionTimer();
             _startSyncTimer();
+            unawaited(loadProfilePhoto());
           }
         }
       }
@@ -173,6 +179,8 @@ class AppState extends ChangeNotifier {
     error = null;
     authNotice = null;
     currentUser = null;
+    profilePhotoBytes = null;
+    _profilePhotoUserId = null;
     notifyListeners();
     try {
       final normalizedEmail = email.trim().toLowerCase();
@@ -231,6 +239,7 @@ class AppState extends ChangeNotifier {
       }
       selectedTab = 0;
       if (currentUser != null) {
+        unawaited(loadProfilePhoto());
         _restartSessionTimer();
         if (syncService?.transportReady == true) {
           online = true;
@@ -243,6 +252,8 @@ class AppState extends ChangeNotifier {
     } catch (exception, stackTrace) {
       debugPrint('Login gagal: $exception\n$stackTrace');
       currentUser = null;
+      profilePhotoBytes = null;
+      _profilePhotoUserId = null;
       onlineAuthActive = false;
       offlineValidatedSession = false;
       error =
@@ -274,6 +285,7 @@ class AppState extends ChangeNotifier {
       selectedTab = 0;
     }
     onlineSessionExpiresAt = onlineAuth?.sessionExpiresAt;
+    unawaited(loadProfilePhoto(forceRemote: true));
     authNotice = 'Token sesi diperbarui dan profil telah diverifikasi ulang.';
     _restartSessionTimer();
     if (online) unawaited(synchronizeNow());
@@ -303,6 +315,7 @@ class AppState extends ChangeNotifier {
     online = syncService?.transportReady == true;
     offlineValidatedSession = false;
     onlineSessionExpiresAt = onlineAuth?.sessionExpiresAt;
+    unawaited(loadProfilePhoto(forceRemote: true));
     error = null;
     authNotice = 'Email berhasil diverifikasi dan akun telah diaktifkan.';
     selectedTab = 0;
@@ -333,6 +346,8 @@ class AppState extends ChangeNotifier {
     realtime?.disconnect();
     backend?.clearSession();
     currentUser = null;
+    profilePhotoBytes = null;
+    _profilePhotoUserId = null;
     onlineAuthActive = false;
     offlineValidatedSession = false;
     onlineSessionExpiresAt = null;
@@ -409,6 +424,8 @@ class AppState extends ChangeNotifier {
         if (identity.role != 'IBU_HAMIL') {
           await onlineAuth!.signOut();
           currentUser = null;
+          profilePhotoBytes = null;
+          _profilePhotoUserId = null;
           onlineAuthActive = false;
           offlineValidatedSession = false;
           error =
@@ -446,6 +463,7 @@ class AppState extends ChangeNotifier {
       _startSyncTimer();
       if (online) unawaited(synchronizeNow());
       selectedTab = 0;
+      unawaited(loadProfilePhoto());
       _restartSessionTimer();
       return true;
     } on BackendException catch (e) {
@@ -481,8 +499,164 @@ class AppState extends ChangeNotifier {
     offlineValidatedSession = false;
     onlineSessionExpiresAt = null;
     currentUser = null;
+    profilePhotoBytes = null;
+    _profilePhotoUserId = null;
     selectedTab = 0;
     selectedMotherId = null;
+    notifyListeners();
+  }
+
+  Future<void> loadProfilePhoto({bool forceRemote = false}) async {
+    final actor = currentUser;
+    if (actor == null || !{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) return;
+    final shouldRefresh = _profilePhotoUserId != actor.id || forceRemote;
+    if (shouldRefresh) {
+      final localPhoto = await repository.profilePhotoFor(actor.id);
+      if (_disposed || currentUser?.id != actor.id) return;
+      profilePhotoBytes = localPhoto;
+      _profilePhotoUserId = actor.id;
+      notifyListeners();
+    }
+    if (!shouldRefresh) return;
+    final auth = onlineAuth;
+    if (auth is! SupabaseOnlineAuthService || !onlineAuthActive) return;
+    try {
+      final downloaded = await auth.downloadOwnProfilePhoto();
+      if (downloaded == null || downloaded.isEmpty) return;
+      await repository.saveProfilePhoto(
+        actor: actor,
+        bytes: downloaded,
+        mimeType: 'image/jpeg',
+        recordAudit: false,
+      );
+      if (!_disposed && currentUser?.id == actor.id) {
+        profilePhotoBytes = downloaded;
+        _profilePhotoUserId = actor.id;
+        notifyListeners();
+      }
+    } catch (exception, stackTrace) {
+      debugPrint(
+        'Foto profil cloud belum dapat dimuat: $exception\n$stackTrace',
+      );
+    }
+  }
+
+  Future<void> updateOwnProfileName(String name) async {
+    final actor = currentUser;
+    if (actor == null || !{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) {
+      throw StateError('Profil mandiri hanya tersedia untuk Ibu dan Bidan.');
+    }
+    final normalized = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (normalized.length < 2 || normalized.length > 120) {
+      throw ArgumentError('Nama harus terdiri dari 2 sampai 120 karakter.');
+    }
+    var remoteCommitted = false;
+    if (onlineAuth?.configured == true) {
+      if (!onlineAuthActive || onlineAuth is! SupabaseOnlineAuthService) {
+        throw StateError('Perubahan nama memerlukan sesi Supabase yang aktif.');
+      }
+      final result = await (onlineAuth! as SupabaseOnlineAuthService)
+          .updateOwnProfileName(normalized);
+      if (!result.success) {
+        throw StateError(result.message ?? 'Nama belum dapat diperbarui.');
+      }
+      remoteCommitted = true;
+    } else if (backend?.authenticated == true) {
+      await backend!.updateOwnName(normalized);
+      remoteCommitted = true;
+    }
+    currentUser = await repository.updateOwnName(
+      actor: actor,
+      name: normalized,
+      remoteCommitted: remoteCommitted,
+    );
+    _restartSessionTimer();
+    notifyListeners();
+    if (!remoteCommitted && online) unawaited(synchronizeNow());
+  }
+
+  Future<void> changeOwnPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final actor = currentUser;
+    if (actor == null || !{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) {
+      throw StateError('Profil mandiri hanya tersedia untuk Ibu dan Bidan.');
+    }
+    if (!await repository.verifyOwnPassword(actor, currentPassword)) {
+      throw StateError('Kata sandi saat ini tidak sesuai.');
+    }
+    if (newPassword.length < 8) {
+      throw ArgumentError('Kata sandi baru minimal 8 karakter.');
+    }
+    if (newPassword == currentPassword) {
+      throw ArgumentError(
+        'Kata sandi baru harus berbeda dari kata sandi lama.',
+      );
+    }
+    if (onlineAuth?.configured == true) {
+      if (!onlineAuthActive || onlineAuth is! SupabaseOnlineAuthService) {
+        throw StateError(
+          'Perubahan kata sandi memerlukan sesi Supabase yang aktif.',
+        );
+      }
+      final result = await (onlineAuth! as SupabaseOnlineAuthService)
+          .changePasswordWithCurrent(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+          );
+      if (!result.success) {
+        throw StateError(
+          result.message ?? 'Kata sandi belum dapat diperbarui.',
+        );
+      }
+    } else if (backend?.authenticated == true) {
+      await backend!.changeOwnPassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    }
+    currentUser = await repository.changeOwnPassword(
+      actor: actor,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    _restartSessionTimer();
+    notifyListeners();
+  }
+
+  Future<void> updateOwnProfilePhoto({
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    final actor = currentUser;
+    if (actor == null || !{'IBU_HAMIL', 'BIDAN'}.contains(actor.role)) {
+      throw StateError('Profil mandiri hanya tersedia untuk Ibu dan Bidan.');
+    }
+    if (!{'image/jpeg', 'image/png', 'image/webp'}.contains(mimeType)) {
+      throw ArgumentError('Format foto harus JPG, PNG, atau WebP.');
+    }
+    if (bytes.isEmpty || bytes.lengthInBytes > 5 * 1024 * 1024) {
+      throw ArgumentError('Ukuran foto harus lebih kecil dari 5 MB.');
+    }
+    if (onlineAuth?.configured == true) {
+      if (!onlineAuthActive || onlineAuth is! SupabaseOnlineAuthService) {
+        throw StateError('Unggah foto memerlukan sesi Supabase yang aktif.');
+      }
+      final result = await (onlineAuth! as SupabaseOnlineAuthService)
+          .uploadOwnProfilePhoto(bytes: bytes, mimeType: mimeType);
+      if (!result.success) {
+        throw StateError(result.message ?? 'Foto belum dapat diunggah.');
+      }
+    }
+    await repository.saveProfilePhoto(
+      actor: actor,
+      bytes: bytes,
+      mimeType: mimeType,
+    );
+    profilePhotoBytes = bytes;
+    _profilePhotoUserId = actor.id;
+    _restartSessionTimer();
     notifyListeners();
   }
 
@@ -499,6 +673,8 @@ class AppState extends ChangeNotifier {
     offlineValidatedSession = false;
     onlineSessionExpiresAt = null;
     currentUser = null;
+    profilePhotoBytes = null;
+    _profilePhotoUserId = null;
     selectedTab = 0;
     selectedMotherId = null;
     if (!_manualLogout) {
@@ -1035,6 +1211,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _sessionTimer?.cancel();
     _syncTimer?.cancel();
     _realtimeSubscription?.cancel();
